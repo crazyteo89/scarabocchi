@@ -1,0 +1,475 @@
+import { Suoni } from './suoni.js';
+import { TIMBRI, scurisci } from './timbri.js';
+import { riempi, hexInRgb } from './riempi.js';
+import { normalizza, prossimaParola, frase, parla, impostaVoce } from './lettere.js';
+import { salvaUltimo, leggiUltimo, leggiImpostazioni, salvaImpostazioni } from './archivio.js';
+import { creaGioco } from './gioco.js';
+
+const COLORI = [
+  { nome: 'Rosso', valore: '#E53935' },
+  { nome: 'Arancione', valore: '#FB8C00' },
+  { nome: 'Giallo', valore: '#FDD835' },
+  { nome: 'Verde', valore: '#43A047' },
+  { nome: 'Azzurro', valore: '#1E88E5' },
+  { nome: 'Viola', valore: '#8E24AA' },
+  { nome: 'Rosa', valore: '#EC407A' },
+  { nome: 'Marrone', valore: '#6D4C41' },
+  { nome: 'Nero', valore: '#212121' },
+  { nome: 'Arcobaleno', valore: 'arcobaleno' },
+];
+const VIVACI = COLORI.slice(0, 7).map((c) => c.valore);
+const SPESSORI = [10, 24, 46];
+const SCALA_TIMBRI = [0.7, 1, 1.5];
+const FONT = '"Arial Rounded MT Bold", "Nunito", "Varela Round", system-ui, sans-serif';
+const MAX_PASSATO = 6;
+
+const $ = (s) => document.querySelector(s);
+const caso = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+const stato = {
+  colore: COLORI[0].valore,
+  tool: 'pennello',
+  spessore: 1,
+  timbro: null,
+};
+const imp = leggiImpostazioni();
+
+// ---------- Foglio ----------
+const box = $('#foglio-box');
+const foglio = $('#foglio');
+const ctx = foglio.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+function adattaFoglio() {
+  const r = box.getBoundingClientRect();
+  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (!w || !h || (w === foglio.width && h === foglio.height)) return;
+  let vecchio = null;
+  if (foglio.width > 1) {
+    vecchio = document.createElement('canvas');
+    vecchio.width = foglio.width;
+    vecchio.height = foglio.height;
+    vecchio.getContext('2d').drawImage(foglio, 0, 0);
+  }
+  foglio.width = w;
+  foglio.height = h;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
+  if (vecchio) ctx.drawImage(vecchio, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function inPixel(fn) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  fn();
+  ctx.restore();
+}
+
+// Annulla: copie del foglio prima di ogni azione
+const passato = [];
+function salvaPassato() {
+  const c = passato.length >= MAX_PASSATO ? passato.shift() : document.createElement('canvas');
+  c.width = foglio.width;
+  c.height = foglio.height;
+  c.getContext('2d').drawImage(foglio, 0, 0);
+  passato.push(c);
+}
+
+function annulla() {
+  const c = passato.pop();
+  if (!c) { Suoni.no(); return; }
+  inPixel(() => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, foglio.width, foglio.height);
+    ctx.drawImage(c, 0, 0);
+  });
+  Suoni.annulla();
+  modificato();
+}
+
+function foglioNuovo() {
+  salvaPassato();
+  inPixel(() => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, foglio.width, foglio.height);
+  });
+  Suoni.via();
+  box.classList.remove('scossa');
+  void box.offsetWidth;
+  box.classList.add('scossa');
+  modificato();
+}
+
+let timerSalva = 0;
+function modificato() {
+  clearTimeout(timerSalva);
+  timerSalva = setTimeout(() => foglio.toBlob((b) => b && salvaUltimo(b)), 1500);
+}
+
+async function ripristina() {
+  const blob = await leggiUltimo();
+  if (!blob) return;
+  try {
+    const img = await createImageBitmap(blob);
+    inPixel(() => ctx.drawImage(img, 0, 0));
+  } catch { /* disegno illeggibile: si parte dal bianco */ }
+}
+
+// ---------- Colori e strumenti ----------
+function coloreAttuale() {
+  return stato.colore === 'arcobaleno' ? caso(VIVACI) : stato.colore;
+}
+
+function costruisciColori() {
+  const barra = $('#colori');
+  COLORI.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'tinta' + (c.valore === 'arcobaleno' ? ' arcobaleno' : '');
+    b.style.setProperty('--c', c.valore);
+    b.tabIndex = -1;
+    b.setAttribute('aria-label', c.nome);
+    b.dataset.colore = c.valore;
+    b.addEventListener('click', () => {
+      stato.colore = c.valore;
+      if (stato.tool === 'gomma') stato.tool = 'pennello';
+      Suoni.colore(i);
+      aggiornaBarre();
+    });
+    barra.appendChild(b);
+  });
+}
+
+function costruisciTimbri() {
+  const barra = $('#timbri');
+  const abc = $('#apri-gioco');
+  TIMBRI.forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'strumento timbro';
+    b.tabIndex = -1;
+    b.dataset.timbro = t.id;
+    b.setAttribute('aria-label', t.nome);
+    b.appendChild(document.createElement('canvas'));
+    b.addEventListener('click', () => {
+      stato.tool = 'timbro';
+      stato.timbro = t;
+      Suoni.pop();
+      aggiornaBarre();
+    });
+    barra.insertBefore(b, abc);
+  });
+}
+
+function anteprimeTimbri() {
+  const colore = stato.colore === 'arcobaleno' ? null : stato.colore;
+  document.querySelectorAll('.timbro').forEach((b, i) => {
+    const c = b.querySelector('canvas');
+    const lato = Math.round(c.clientWidth * dpr) || 60;
+    c.width = c.height = lato;
+    const cx = c.getContext('2d');
+    cx.clearRect(0, 0, lato, lato);
+    TIMBRI[i].disegna(cx, lato / 2, lato / 2, lato * 0.9, colore || VIVACI[i % VIVACI.length]);
+  });
+}
+
+function aggiornaBarre() {
+  const anteprima = stato.colore === 'arcobaleno' ? '#E53935' : stato.colore;
+  document.documentElement.style.setProperty('--colore', anteprima);
+  document.querySelectorAll('.tinta').forEach((b) => b.classList.toggle('attivo', b.dataset.colore === stato.colore));
+  document.querySelectorAll('.spessore').forEach((b) => {
+    b.classList.toggle('attivo', stato.tool === 'pennello' && +b.dataset.spessore === stato.spessore);
+  });
+  document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('attivo', stato.tool === b.dataset.tool));
+  document.querySelectorAll('.timbro').forEach((b) => {
+    b.classList.toggle('attivo', stato.tool === 'timbro' && stato.timbro?.id === b.dataset.timbro);
+  });
+  anteprimeTimbri();
+}
+
+function collegaStrumenti() {
+  document.querySelectorAll('.spessore').forEach((b) => b.addEventListener('click', () => {
+    stato.spessore = +b.dataset.spessore;
+    stato.tool = 'pennello';
+    Suoni.clic();
+    aggiornaBarre();
+  }));
+  document.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
+    stato.tool = b.dataset.tool;
+    Suoni.clic();
+    aggiornaBarre();
+  }));
+  $('#annulla').addEventListener('click', annulla);
+  $('#cestino').addEventListener('click', foglioNuovo);
+  $('#apri-gioco').addEventListener('click', () => { Suoni.pop(); gioco.apri(); });
+  $('#chiudi-gioco').addEventListener('click', () => { Suoni.clic(); gioco.chiudi(); });
+
+  // I bottoni non prendono mai il focus: Spazio e Invio non devono premerli
+  document.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+}
+
+// ---------- Disegno ----------
+const tratti = new Map();
+
+function punto(e) {
+  const r = foglio.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+function lato() { return foglio.getBoundingClientRect(); }
+
+function timbra(x, y) {
+  const t = stato.timbro || TIMBRI[0];
+  const misura = 90 * SCALA_TIMBRI[stato.spessore];
+  t.disegna(ctx, x, y, misura, coloreAttuale());
+  Suoni.pop();
+}
+
+function segmento(t, x, y) {
+  const gomma = stato.tool === 'gomma';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = gomma ? Math.max(SPESSORI[stato.spessore] * 1.8, 40) : SPESSORI[stato.spessore];
+  if (gomma) ctx.strokeStyle = '#fff';
+  else if (stato.colore === 'arcobaleno') ctx.strokeStyle = `hsl(${t.tinta % 360}, 90%, 55%)`;
+  else ctx.strokeStyle = stato.colore;
+  ctx.beginPath();
+  ctx.moveTo(t.x, t.y);
+  ctx.lineTo(x + 0.01, y);
+  ctx.stroke();
+}
+
+foglio.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  foglio.setPointerCapture(e.pointerId);
+  const p = punto(e);
+  if (!tratti.size || stato.tool === 'timbro' || stato.tool === 'secchiello') salvaPassato();
+
+  if (stato.tool === 'secchiello') {
+    const colore = hexInRgb(coloreAttuale());
+    const fatto = riempi(ctx, Math.floor(p.x * dpr), Math.floor(p.y * dpr), colore);
+    if (fatto) { Suoni.splash(); modificato(); } else { passato.pop(); Suoni.no(); }
+    return;
+  }
+
+  const t = { x: p.x, y: p.y, strada: 0, suono: 0, tinta: Math.random() * 360 };
+  tratti.set(e.pointerId, t);
+  if (stato.tool === 'timbro') { timbra(p.x, p.y); return; }
+  segmento(t, p.x, p.y);
+  Suoni.tocco(p.y / lato().height);
+});
+
+foglio.addEventListener('pointermove', (e) => {
+  const t = tratti.get(e.pointerId);
+  if (!t) return;
+  const h = lato().height;
+  const eventi = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of eventi.length ? eventi : [e]) {
+    const p = punto(ev);
+    const d = Math.hypot(p.x - t.x, p.y - t.y);
+    if (d < 0.5) continue;
+    if (stato.tool === 'timbro') {
+      t.strada += d;
+      if (t.strada > 100 * SCALA_TIMBRI[stato.spessore]) { timbra(p.x, p.y); t.strada = 0; }
+    } else {
+      t.tinta += d * 0.8;
+      segmento(t, p.x, p.y);
+      t.suono += d;
+      if (t.suono > 70) { Suoni.tocco(p.y / h); t.suono = 0; }
+    }
+    t.x = p.x;
+    t.y = p.y;
+  }
+});
+
+function fineTratto(e) {
+  if (tratti.delete(e.pointerId)) modificato();
+}
+foglio.addEventListener('pointerup', fineTratto);
+foglio.addEventListener('pointercancel', fineTratto);
+
+// ---------- Tastiera: lettere sul foglio con la voce ----------
+const volante = $('#lettera-volante');
+let timerVolante = 0;
+
+function mostraLettera(car, colore, info) {
+  volante.style.setProperty('--c', colore);
+  if (/[0-9]/.test(car)) {
+    const stelle = +car ? '⭐'.repeat(+car) : '';
+    volante.innerHTML = `<span class="l">${car}</span><span class="stelle">${stelle}</span>`;
+  } else {
+    volante.innerHTML = `<span class="l">${car}</span><span class="e">${info.emoji}</span>
+      <span class="p"><b>${info.parola[0]}</b>${info.parola.slice(1).toLowerCase()}</span>`;
+  }
+  volante.classList.add('visibile');
+  clearTimeout(timerVolante);
+  timerVolante = setTimeout(() => volante.classList.remove('visibile'), 1600);
+}
+
+function posizioneCasuale(margine) {
+  const r = lato();
+  return {
+    x: margine + Math.random() * Math.max(1, r.width - margine * 2),
+    y: margine + Math.random() * Math.max(1, r.height - margine * 2),
+  };
+}
+
+function scriviLettera(car) {
+  const r = lato();
+  const misura = Math.min(r.height * 0.3, 200);
+  const { x, y } = posizioneCasuale(misura * 0.6);
+  const colore = coloreAttuale();
+  salvaPassato();
+  ctx.font = `900 ${misura}px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = colore;
+  ctx.fillText(car, x, y);
+  ctx.lineWidth = misura * 0.035;
+  ctx.strokeStyle = scurisci(colore);
+  ctx.strokeText(car, x, y);
+  const info = /[0-9]/.test(car) ? null : prossimaParola(car);
+  mostraLettera(car, colore, info);
+  Suoni.lettera();
+  parla(frase(car, info?.parola));
+  modificato();
+}
+
+function timbroCasuale() {
+  const misura = 90 * SCALA_TIMBRI[stato.spessore];
+  const { x, y } = posizioneCasuale(misura * 0.6);
+  salvaPassato();
+  caso(TIMBRI).disegna(ctx, x, y, misura, coloreAttuale());
+  Suoni.pop();
+  modificato();
+}
+
+const TASTI_SISTEMA = new Set(['Meta', 'Control', 'Alt', 'Shift', 'CapsLock', 'Fn', 'Escape', 'OS']);
+
+document.addEventListener('keydown', (e) => {
+  if (!$('#genitore').hidden) return;
+  e.preventDefault();
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || TASTI_SISTEMA.has(e.key)) return;
+  if (!$('#inizio').hidden) return;
+  const car = normalizza(e.key);
+  if (gioco.aperto()) { gioco.tasto(car); return; }
+  if (car) scriviLettera(car);
+  else timbroCasuale();
+});
+document.addEventListener('keyup', (e) => { if ($('#genitore').hidden) e.preventDefault(); });
+
+// ---------- Blocchi anti-uscita ----------
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('dragstart', (e) => e.preventDefault());
+
+let uscitaVoluta = false;
+
+window.addEventListener('beforeunload', (e) => {
+  if (imp.blocco && !uscitaVoluta) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+async function entraSchermoIntero() {
+  if (!imp.blocco) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await navigator.keyboard?.lock?.();
+  } catch { /* il browser può rifiutare: si continua lo stesso */ }
+}
+
+function esciSchermoIntero() {
+  uscitaVoluta = true;
+  navigator.keyboard?.unlock?.();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement) { uscitaVoluta = false; return; }
+  // Uscita non voluta (es. Esc tenuto premuto): si riparte dalla schermata iniziale
+  if (imp.blocco && !uscitaVoluta) $('#inizio').hidden = false;
+});
+
+$('#via').addEventListener('click', async () => {
+  Suoni.sblocca();
+  Suoni.pop();
+  parla(' ');
+  $('#inizio').hidden = true;
+  await entraSchermoIntero();
+});
+
+// ---------- Menu genitori (lucchetto tenuto premuto) ----------
+const lucchetto = $('#lucchetto');
+let timerLucchetto = 0;
+
+function annullaLucchetto() {
+  clearTimeout(timerLucchetto);
+  lucchetto.classList.remove('carica');
+}
+lucchetto.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  lucchetto.classList.add('carica');
+  timerLucchetto = setTimeout(() => { annullaLucchetto(); apriGenitore(); }, 2000);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => lucchetto.addEventListener(ev, annullaLucchetto));
+
+function apriGenitore() {
+  $('#g-suoni').checked = imp.suoni;
+  $('#g-voce').checked = imp.voce;
+  $('#g-blocco').checked = imp.blocco;
+  $('#g-esci').hidden = !document.fullscreenElement;
+  $('#genitore').hidden = false;
+  navigator.keyboard?.unlock?.();
+}
+
+function chiudiGenitore() {
+  $('#genitore').hidden = true;
+  if (document.fullscreenElement) navigator.keyboard?.lock?.().catch(() => {});
+  else entraSchermoIntero();
+}
+
+function applicaImpostazioni() {
+  Suoni.imposta(imp.suoni);
+  impostaVoce(imp.voce);
+}
+
+function scaricaDisegno() {
+  foglio.toBlob((blob) => {
+    if (!blob) return;
+    const ora = new Date();
+    const due = (n) => String(n).padStart(2, '0');
+    const nome = `disegno-${ora.getFullYear()}-${due(ora.getMonth() + 1)}-${due(ora.getDate())}-${due(ora.getHours())}${due(ora.getMinutes())}.png`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }, 'image/png');
+}
+
+$('#g-salva').addEventListener('click', scaricaDisegno);
+['suoni', 'voce', 'blocco'].forEach((k) => $(`#g-${k}`).addEventListener('change', (e) => {
+  imp[k] = e.target.checked;
+  salvaImpostazioni(imp);
+  applicaImpostazioni();
+}));
+$('#g-esci').addEventListener('click', () => { esciSchermoIntero(); $('#g-esci').hidden = true; });
+$('#g-chiudi').addEventListener('click', chiudiGenitore);
+
+// ---------- Avvio ----------
+const gioco = creaGioco();
+
+costruisciColori();
+costruisciTimbri();
+collegaStrumenti();
+applicaImpostazioni();
+adattaFoglio();
+aggiornaBarre();
+ripristina();
+new ResizeObserver(() => { adattaFoglio(); anteprimeTimbri(); }).observe(box);
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
