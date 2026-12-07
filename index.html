@@ -10,6 +10,14 @@
   <link rel="apple-touch-icon" href="icone/icona-180.png">
   <link rel="stylesheet" href="css/stile.css">
   <script type="module" src="js/app.js"></script>
+  <!-- Solo browser troppo vecchi (es. iPad di prima generazione): al posto della pagina rotta un avviso -->
+  <script nomodule>
+    window.onload = function () {
+      document.body.innerHTML = '<div style="padding:40px 24px;text-align:center;font-size:24px;line-height:1.4">' +
+        '<img src="icone/icona-192.png" width="120" height="120" alt=""><br><br>' +
+        '<b>Dispositivo troppo vecchio</b><br>Scarabocchi funziona su iPad e tablet aggiornati di recente.</div>';
+    };
+  </script>
 </head>
 <body>
   <div id="app">
@@ -17,6 +25,7 @@
 
     <main id="foglio-box">
       <canvas id="foglio"></canvas>
+      <canvas id="contorno"></canvas>
       <div id="lettera-volante" aria-live="polite"></div>
     </main>
 
@@ -38,7 +47,22 @@
       </button>
     </aside>
 
-    <nav id="timbri" class="barra-bassa" aria-label="Timbri">
+    <nav id="timbri" class="barra-bassa" aria-label="Pennelli e timbri">
+      <button class="strumento pennello" data-pennello="pennarello" tabindex="-1" aria-label="Pennarello">
+        <svg viewBox="0 0 48 48"><path d="M30 6l12 12-20 20-12-12z" fill="#fff" stroke="#3a3a3a" stroke-width="3" stroke-linejoin="round"/><path d="M10 26l12 12-12 4-4-4z" fill="var(--colore)" stroke="#3a3a3a" stroke-width="3" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="strumento pennello" data-pennello="pastello" tabindex="-1" aria-label="Pastello">
+        <svg viewBox="0 0 48 48"><rect x="18" y="4" width="12" height="30" rx="2" fill="var(--colore)" stroke="#3a3a3a" stroke-width="3"/><path d="M18 34h12l-6 10z" fill="#f3d9a4" stroke="#3a3a3a" stroke-width="3" stroke-linejoin="round"/><path d="M18 12h12M18 26h12" stroke="#3a3a3a" stroke-width="2"/></svg>
+      </button>
+      <button class="strumento pennello" data-pennello="spray" tabindex="-1" aria-label="Spray">
+        <svg viewBox="0 0 48 48"><rect x="20" y="16" width="16" height="28" rx="4" fill="#fff" stroke="#3a3a3a" stroke-width="3"/><rect x="24" y="8" width="8" height="8" fill="#3a3a3a"/><g fill="var(--colore)"><circle cx="14" cy="8" r="2.5"/><circle cx="8" cy="14" r="2.5"/><circle cx="14" cy="18" r="2"/><circle cx="6" cy="6" r="2"/></g></svg>
+      </button>
+      <button class="strumento pennello" data-pennello="brillantini" tabindex="-1" aria-label="Brillantini">
+        <svg viewBox="0 0 48 48"><path d="M24 4l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" fill="var(--colore)" stroke="#3a3a3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FDD835" stroke="#3a3a3a" stroke-width="2"/></svg>
+      </button>
+      <button class="strumento" id="apri-album" tabindex="-1" aria-label="Disegni da colorare">
+        <svg viewBox="0 0 48 48"><rect x="7" y="5" width="34" height="38" rx="4" fill="#fff" stroke="#3a3a3a" stroke-width="2.5"/><circle cx="24" cy="21" r="8" fill="var(--colore)" stroke="#3a3a3a" stroke-width="2.5"/><path d="M24 29v8M24 34q-6-4-8 0" fill="none" stroke="#3a3a3a" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
       <button class="strumento abc" id="apri-gioco" tabindex="-1" aria-label="Gioco delle lettere"><span>A</span><span>B</span><span>C</span></button>
     </nav>
   </div>
@@ -51,12 +75,26 @@
     <div class="scheda">
       <h2>Menu genitori</h2>
       <button id="g-salva" class="riga">💾 Salva disegno</button>
+      <button id="g-carica" class="riga">🖼️ Carica un disegno da colorare</button>
+      <input type="file" id="g-file" accept="image/*" hidden>
       <label class="riga"><input type="checkbox" id="g-suoni"> Suoni</label>
       <label class="riga"><input type="checkbox" id="g-voce"> Voce che legge le lettere</label>
+      <div class="riga">Complimenti per
+        <label><input type="radio" name="g-genere" value="f"> bambina</label>
+        <label><input type="radio" name="g-genere" value="m"> bambino</label>
+      </div>
       <label class="riga"><input type="checkbox" id="g-blocco"> Blocco anti-uscita (schermo intero)</label>
       <button id="g-esci" class="riga">↩︎ Esci dallo schermo intero</button>
       <button id="g-chiudi" class="riga principale">Torna a disegnare</button>
       <p class="nota">Per riaprire questo menu tieni premuto il lucchetto per 2 secondi.</p>
+    </div>
+  </div>
+
+  <div id="album" class="velo" hidden>
+    <div class="scheda album">
+      <h2>Cosa coloriamo?</h2>
+      <div id="album-griglia"></div>
+      <button id="chiudi-album" class="riga principale" tabindex="-1">Torna a disegnare</button>
     </div>
   </div>
 

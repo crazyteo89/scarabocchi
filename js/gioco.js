@@ -6,7 +6,9 @@ const COLORI = ['#E53935', '#FB8C00', '#43A047', '#1E88E5', '#8E24AA', '#EC407A'
 const caso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const mescola = (lista) => lista.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
-export function creaGioco() {
+export function creaGioco(imp) {
+  // Finale al maschile o al femminile, scelto nel menu genitori
+  const fine = () => (imp.genere === 'm' ? 'o' : 'a');
   const box = document.getElementById('gioco');
   const scena = document.getElementById('gioco-scena');
   const aiuto = document.getElementById('gioco-aiuto');
@@ -38,7 +40,7 @@ export function creaGioco() {
   function tessere(giuste, quanteAltre) {
     const altre = mescola(ALFABETO.filter((l) => !giuste.includes(l))).slice(0, quanteAltre);
     return `<div class="g-tessere">${mescola([...giuste, ...altre])
-      .map((l) => `<button class="tessera" tabindex="-1" data-l="${l}" style="--c:${caso(COLORI)}">${l}</button>`)
+      .map((l) => `<button class="tessera" tabindex="-1" data-l="${l}">${l}</button>`)
       .join('')}</div>`;
   }
 
@@ -122,7 +124,7 @@ export function creaGioco() {
     if (modo === 'lettera') {
       if (car === bersaglio) {
         inPausa = true;
-        festeggia(scena.querySelector('.g-lettera'), `Brava! ${LETTERE[car].nome}!`);
+        festeggia(scena.querySelector('.g-lettera'), `Brav${fine()}! ${LETTERE[car].nome}!`);
         setTimeout(nuovo, 2200);
       } else {
         Suoni.boing();
@@ -136,7 +138,7 @@ export function creaGioco() {
       Suoni.lettera();
       if (indice === parola.parola.length) {
         inPausa = true;
-        festeggia(scena.querySelector('.g-caselle'), `Bravissima! Hai scritto ${parola.parola.toLowerCase()}!`);
+        festeggia(scena.querySelector('.g-caselle'), `Bravissim${fine()}! Hai scritto ${parola.parola.toLowerCase()}!`);
         setTimeout(nuovo, 2800);
       } else {
         parla(LETTERE[car].nome);

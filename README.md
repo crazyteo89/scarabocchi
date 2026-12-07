@@ -3,15 +3,16 @@
 App di disegno e lettere per bambini piccoli. È una PWA: si gioca da qualsiasi browser (computer, tablet, telefono) e si può installare come app. Funziona offline, senza account e senza pubblicità.
 
 ## Cosa fa
-- **Colori grandi**: 9 colori + arcobaleno, 3 spessori, gomma, secchiello, annulla, foglio nuovo (annullabile).
+- **Colori grandi**: 9 colori + arcobaleno, 4 pennelli (pennarello, pastello, spray, brillantini), 3 grandezze, gomma, secchiello, annulla, foglio nuovo (annullabile).
 - **Timbri**: stella, cuore, sole, fiore, pesce, faccina. Trascinando lasciano una scia.
 - **Suoni**: note musicali mentre disegna (più acute in alto), pop sui timbri. Tutti sintetizzati, niente file.
 - **Lettere dalla tastiera**: ogni tasto scrive la lettera grande sul foglio e la voce la legge ("bi, come Balena"); i numeri mostrano le stelline e vengono letti. Gli altri tasti mettono un timbro a caso.
 - **Gioco ABC** (bottone in basso):
-  - `A`: trova la lettera (tutte le 26) con la tastiera o toccando le tessere; se sbaglia le viene detto gentilmente quale ha premuto.
+  - `A`: trova la lettera (tutte le 26) con la tastiera o toccando le tessere; se sbaglia le viene detto gentilmente quale ha premuto. Le tessere da toccare compaiono solo su touch (telefono, tablet).
   - `APE`: scrive lettera per lettera tutte le parole delle lettere più alcune extra.
 - Le parole sono in `js/lettere.js`: ogni lettera può averne più d'una e la tastiera le alterna.
-- **Menu genitori**: tieni premuto il lucchetto in alto a destra per 2 secondi. Salva il disegno in PNG, attiva/disattiva suoni, voce e blocco.
+- **Disegni da colorare**: 8 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).
+- **Menu genitori**: tieni premuto il lucchetto in alto a destra per 2 secondi. Salva il disegno in PNG, carica un'immagine da colorare (resa in bianco e nero), attiva/disattiva suoni, voce e blocco, sceglie complimenti al femminile o al maschile. Il lucchetto c'è anche nel gioco.
 - L'ultimo disegno resta salvato e torna alla riapertura.
 
 ## Pubblicazione e installazione
@@ -29,6 +30,10 @@ Per provarla in locale (evita la 8080):
 python3 -m http.server 4747
 ```
 e apri `http://localhost:4747`.
+
+## Dispositivi supportati
+Browser recenti (iPad e iPhone da iOS 13 circa, Android, Mac/PC). Sui dispositivi troppo vecchi, come l'iPad di prima generazione, compare solo un avviso.
+
 
 ## Blocco anti-uscita: cosa copre
 Con il blocco attivo l'app va a schermo intero, cattura Esc (in Chrome per uscire va tenuto premuto), blocca zoom, menu col tasto destro e scorciatoie con ⌘/Ctrl, e chiede conferma prima di chiudere la finestra.

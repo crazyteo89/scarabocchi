@@ -1,31 +1,31 @@
 // Lettere con nome italiano e una o più parole con figura
 export const LETTERE = {
-  A: { nome: 'a', parole: [['Ape', '🐝'], ['Amore', '❤️']] },
-  B: { nome: 'bi', parole: [['Balena', '🐳']] },
-  C: { nome: 'ci', parole: [['Cane', '🐶']] },
-  D: { nome: 'di', parole: [['Delfino', '🐬']] },
-  E: { nome: 'e', parole: [['Elefante', '🐘']] },
-  F: { nome: 'effe', parole: [['Fragola', '🍓']] },
-  G: { nome: 'gi', parole: [['Gatto', '🐱']] },
-  H: { nome: 'acca', parole: [['Hamburger', '🍔']] },
-  I: { nome: 'i', parole: [['Isola', '🏝️']] },
-  J: { nome: 'i lunga', parole: [['Jeans', '👖']] },
-  K: { nome: 'cappa', parole: [['Koala', '🐨']] },
-  L: { nome: 'elle', parole: [['Leone', '🦁']] },
-  M: { nome: 'emme', parole: [['Mamma', '👩'], ['Mela', '🍎']] },
-  N: { nome: 'enne', parole: [['Nonni', '👵👴'], ['Nave', '🚢']] },
-  O: { nome: 'o', parole: [['Orso', '🐻']] },
-  P: { nome: 'pi', parole: [['Papà', '👨'], ['Pesce', '🐟']] },
-  Q: { nome: 'cu', parole: [['Quadro', '🖼️'], ['Quadrifoglio', '🍀']] },
-  R: { nome: 'erre', parole: [['Rana', '🐸']] },
-  S: { nome: 'esse', parole: [['Sole', '☀️']] },
-  T: { nome: 'ti', parole: [['Tartaruga', '🐢']] },
-  U: { nome: 'u', parole: [['Uva', '🍇']] },
-  V: { nome: 'vu', parole: [['Volpe', '🦊']] },
-  W: { nome: 'doppia vu', parole: [['Waffle', '🧇']] },
+  A: { nome: 'a', parole: [['Ape', '🐝'], ['Amore', '❤️'], ['Albero', '🌳'], ['Aereo', '✈️'], ['Ananas', '🍍'], ['Anatra', '🦆'], ['Arancia', '🍊'], ['Arcobaleno', '🌈']] },
+  B: { nome: 'bi', parole: [['Balena', '🐳'], ['Banana', '🍌'], ['Barca', '⛵'], ['Bambola', '🪆'], ['Biscotto', '🍪'], ['Bici', '🚲'], ['Bruco', '🐛'], ['Bacio', '😘']] },
+  C: { nome: 'ci', parole: [['Cane', '🐶'], ['Casa', '🏠'], ['Cavallo', '🐴'], ['Coniglio', '🐰'], ['Cuore', '💛'], ['Ciliegia', '🍒'], ['Caramella', '🍬'], ['Cammello', '🐫']] },
+  D: { nome: 'di', parole: [['Delfino', '🐬'], ['Dado', '🎲'], ['Drago', '🐉'], ['Dinosauro', '🦕'], ['Dente', '🦷'], ['Dolce', '🍰']] },
+  E: { nome: 'e', parole: [['Elefante', '🐘'], ['Erba', '🌱'], ['Elicottero', '🚁'], ['Estate', '🏖️'], ['Elmo', '⛑️']] },
+  F: { nome: 'effe', parole: [['Fragola', '🍓'], ['Fiore', '🌸'], ['Farfalla', '🦋'], ['Fata', '🧚'], ['Fungo', '🍄'], ['Foglia', '🍃'], ['Formica', '🐜'], ['Fuoco', '🔥']] },
+  G: { nome: 'gi', parole: [['Gatto', '🐱'], ['Gelato', '🍦'], ['Giraffa', '🦒'], ['Gallina', '🐔'], ['Gufo', '🦉'], ['Gioco', '🧸'], ['Gorilla', '🦍'], ['Granchio', '🦀']] },
+  H: { nome: 'acca', parole: [['Hamburger', '🍔'], ['Hotel', '🏨'], ['Hockey', '🏒']] },
+  I: { nome: 'i', parole: [['Isola', '🏝️'], ['Igloo', '🧊'], ['Insalata', '🥗'], ['Ippopotamo', '🦛'], ['Inverno', '⛄']] },
+  J: { nome: 'i lunga', parole: [['Jeans', '👖'], ['Judo', '🥋'], ['Jolly', '🃏']] },
+  K: { nome: 'cappa', parole: [['Koala', '🐨'], ['Kiwi', '🥝'], ['Karate', '🥋'], ['Kayak', '🛶']] },
+  L: { nome: 'elle', parole: [['Leone', '🦁'], ['Luna', '🌙'], ['Limone', '🍋'], ['Libro', '📖'], ['Lumaca', '🐌'], ['Latte', '🥛'], ['Lupo', '🐺'], ['Lampone', '🫐']] },
+  M: { nome: 'emme', parole: [['Mamma', '👩'], ['Mela', '🍎'], ['Mare', '🌊'], ['Mucca', '🐮'], ['Mano', '✋'], ['Montagna', '⛰️'], ['Mais', '🌽'], ['Musica', '🎵']] },
+  N: { nome: 'enne', parole: [['Nonni', '👵👴'], ['Nave', '🚢'], ['Neve', '❄️'], ['Nido', '🪺'], ['Naso', '👃'], ['Nuvola', '☁️'], ['Notte', '🌃']] },
+  O: { nome: 'o', parole: [['Orso', '🐻'], ['Oca', '🪿'], ['Occhio', '👁️'], ['Orologio', '⏰'], ['Ombrello', '☂️'], ['Oliva', '🫒'], ['Ospedale', '🏥']] },
+  P: { nome: 'pi', parole: [['Papà', '👨'], ['Pesce', '🐟'], ['Palla', '⚽'], ['Pera', '🍐'], ['Pane', '🍞'], ['Pinguino', '🐧'], ['Pizza', '🍕'], ['Pulcino', '🐥'], ['Panda', '🐼']] },
+  Q: { nome: 'cu', parole: [['Quadro', '🖼️'], ['Quadrifoglio', '🍀'], ['Quaderno', '📓'], ['Quattro', '4️⃣']] },
+  R: { nome: 'erre', parole: [['Rana', '🐸'], ['Razzo', '🚀'], ['Robot', '🤖'], ['Rosa', '🌹'], ['Regalo', '🎁'], ['Riccio', '🦔'], ['Ruota', '🛞'], ['Re', '🤴']] },
+  S: { nome: 'esse', parole: [['Sole', '☀️'], ['Stella', '⭐'], ['Scimmia', '🐒'], ['Serpente', '🐍'], ['Sedia', '🪑'], ['Scarpa', '👟'], ['Squalo', '🦈'], ['Sirena', '🧜']] },
+  T: { nome: 'ti', parole: [['Tartaruga', '🐢'], ['Topo', '🐭'], ['Treno', '🚂'], ['Torta', '🎂'], ['Tigre', '🐯'], ['Trattore', '🚜'], ['Tamburo', '🥁'], ['Tazza', '☕']] },
+  U: { nome: 'u', parole: [['Uva', '🍇'], ['Uovo', '🥚'], ['Uccello', '🐦'], ['Unicorno', '🦄'], ['Ufo', '🛸']] },
+  V: { nome: 'vu', parole: [['Volpe', '🦊'], ['Vaso', '🏺'], ['Vulcano', '🌋'], ['Violino', '🎻'], ['Vento', '🌬️'], ['Verdura', '🥕']] },
+  W: { nome: 'doppia vu', parole: [['Waffle', '🧇'], ['Würstel', '🌭']] },
   X: { nome: 'ics', parole: [['Xilofono', '🎶']] },
-  Y: { nome: 'ipsilon', parole: [['Yogurt', '🥛']] },
-  Z: { nome: 'zeta', parole: [['Zebra', '🦓']] },
+  Y: { nome: 'ipsilon', parole: [['Yogurt', '🥛'], ['Yoga', '🧘'], ['Yak', '🐃']] },
+  Z: { nome: 'zeta', parole: [['Zebra', '🦓'], ['Zucca', '🎃'], ['Zaino', '🎒'], ['Zucchero', '🍬'], ['Zanzara', '🦟']] },
 };
 
 export const NUMERI = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove'];
@@ -33,7 +33,7 @@ export const NUMERI = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 
 export const ALFABETO = Object.keys(LETTERE);
 
 // Parole extra solo per il gioco, oltre a quelle delle lettere
-const EXTRA = [['Luna', '🌙'], ['Pera', '🍐'], ['Topo', '🐭'], ['Casa', '🏠'], ['Mare', '🌊'], ['Pane', '🍞']];
+const EXTRA = [['Sale', '🧂'], ['Faro', '🗼'], ['Nanna', '😴'], ['Pala', '🪣'], ['Ciao', '👋'], ['Bimbo', '👶'], ['Cielo', '🌤️'], ['Rospo', '🐸'], ['Melone', '🍈'], ['Pecora', '🐑'], ['Maiale', '🐷']];
 
 export const PAROLE = [...Object.values(LETTERE).flatMap((l) => l.parole), ...EXTRA]
   .map(([parola, emoji]) => ({ parola: parola.toUpperCase(), emoji }));

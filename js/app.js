@@ -4,6 +4,7 @@ import { riempi, hexInRgb } from './riempi.js';
 import { normalizza, prossimaParola, frase, parla, impostaVoce } from './lettere.js';
 import { salvaUltimo, leggiUltimo, leggiImpostazioni, salvaImpostazioni } from './archivio.js';
 import { creaGioco } from './gioco.js';
+import { CONTORNI, IMMAGINI, disegnaContorno } from './contorni.js';
 
 const COLORI = [
   { nome: 'Rosso', valore: '#E53935' },
@@ -29,6 +30,7 @@ const caso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const stato = {
   colore: COLORI[0].valore,
   tool: 'pennello',
+  pennello: 'pennarello',
   spessore: 1,
   timbro: null,
 };
@@ -38,6 +40,8 @@ const imp = leggiImpostazioni();
 const box = $('#foglio-box');
 const foglio = $('#foglio');
 const ctx = foglio.getContext('2d');
+const contorno = $('#contorno');
+const cctx = contorno.getContext('2d');
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
 function adattaFoglio() {
@@ -51,12 +55,46 @@ function adattaFoglio() {
     vecchio.height = foglio.height;
     vecchio.getContext('2d').drawImage(foglio, 0, 0);
   }
-  foglio.width = w;
-  foglio.height = h;
+  const linee = copia(contorno);
+  foglio.width = contorno.width = w;
+  foglio.height = contorno.height = h;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, w, h);
   if (vecchio) ctx.drawImage(vecchio, 0, 0);
+  cctx.drawImage(linee, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function copia(tela, c = document.createElement('canvas')) {
+  c.width = tela.width;
+  c.height = tela.height;
+  c.getContext('2d').drawImage(tela, 0, 0);
+  return c;
+}
+
+// Le linee scure del disegno da colorare finiscono sullo strato sopra il foglio
+function fissaContorno() {
+  const W = foglio.width, H = foglio.height;
+  const d = ctx.getImageData(0, 0, W, H).data;
+  const linee = cctx.createImageData(W, H);
+  const l = linee.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 128) {
+      l[i] = l[i + 1] = l[i + 2] = 33;
+      l[i + 3] = 255;
+    }
+  }
+  cctx.putImageData(linee, 0, 0);
+  salvaContorno();
+}
+
+function pulisciContorno() {
+  cctx.clearRect(0, 0, contorno.width, contorno.height);
+  salvaContorno();
+}
+
+function salvaContorno() {
+  contorno.toBlob((b) => b && salvaUltimo(b, 'contorno'));
 }
 
 function inPixel(fn) {
@@ -69,11 +107,8 @@ function inPixel(fn) {
 // Annulla: copie del foglio prima di ogni azione
 const passato = [];
 function salvaPassato() {
-  const c = passato.length >= MAX_PASSATO ? passato.shift() : document.createElement('canvas');
-  c.width = foglio.width;
-  c.height = foglio.height;
-  c.getContext('2d').drawImage(foglio, 0, 0);
-  passato.push(c);
+  const vecchio = passato.length >= MAX_PASSATO ? passato.shift() : {};
+  passato.push({ foglio: copia(foglio, vecchio.foglio), linee: copia(contorno, vecchio.linee) });
 }
 
 function annulla() {
@@ -82,8 +117,11 @@ function annulla() {
   inPixel(() => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, foglio.width, foglio.height);
-    ctx.drawImage(c, 0, 0);
+    ctx.drawImage(c.foglio, 0, 0);
   });
+  cctx.clearRect(0, 0, contorno.width, contorno.height);
+  cctx.drawImage(c.linee, 0, 0);
+  salvaContorno();
   Suoni.annulla();
   modificato();
 }
@@ -94,6 +132,7 @@ function foglioNuovo() {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, foglio.width, foglio.height);
   });
+  pulisciContorno();
   Suoni.via();
   box.classList.remove('scossa');
   void box.offsetWidth;
@@ -114,6 +153,79 @@ async function ripristina() {
     const img = await createImageBitmap(blob);
     inPixel(() => ctx.drawImage(img, 0, 0));
   } catch { /* disegno illeggibile: si parte dal bianco */ }
+  const linee = await leggiUltimo('contorno');
+  try { if (linee) cctx.drawImage(await createImageBitmap(linee), 0, 0); } catch { /* senza contorno */ }
+}
+
+// Foglio bianco con sopra un disegno da colorare
+function nuovoDaColorare(disegna) {
+  salvaPassato();
+  inPixel(() => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, foglio.width, foglio.height);
+  });
+  disegna();
+  fissaContorno();
+  Suoni.via();
+  stato.tool = 'secchiello';
+  aggiornaBarre();
+  modificato();
+}
+
+// ---------- Disegni da colorare ----------
+const album = $('#album');
+
+function costruisciAlbum() {
+  const griglia = $('#album-griglia');
+  CONTORNI.forEach((c) => {
+    const b = document.createElement('button');
+    b.className = 'contorno';
+    b.tabIndex = -1;
+    b.setAttribute('aria-label', c.nome);
+    b.innerHTML = `<svg viewBox="0 0 100 100"><path d="${c.d}" fill="none" stroke="#3a3a3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.addEventListener('click', () => {
+      album.hidden = true;
+      const r = lato();
+      nuovoDaColorare(() => disegnaContorno(ctx, c, r.width, r.height));
+    });
+    griglia.appendChild(b);
+  });
+  IMMAGINI.forEach((im) => {
+    const b = document.createElement('button');
+    b.className = 'contorno';
+    b.tabIndex = -1;
+    b.setAttribute('aria-label', im.nome);
+    b.innerHTML = `<img src="${im.src}" alt="" loading="lazy">`;
+    // disegni/ resta solo in locale: online il riquadro sparisce
+    b.querySelector('img').addEventListener('error', () => b.remove());
+    b.addEventListener('click', async () => {
+      album.hidden = true;
+      try { caricaDaColorare(await (await fetch(im.src)).blob()); } catch { Suoni.no(); }
+    });
+    griglia.appendChild(b);
+  });
+  $('#apri-album').addEventListener('click', () => { Suoni.pop(); album.hidden = false; });
+  $('#chiudi-album').addEventListener('click', () => { Suoni.clic(); album.hidden = true; });
+}
+
+// Immagine scelta dal genitore: adattata al foglio e ripulita in bianco e nero
+async function caricaDaColorare(file) {
+  let img;
+  try { img = await createImageBitmap(file); } catch { Suoni.no(); return; }
+  nuovoDaColorare(() => inPixel(() => {
+    const W = foglio.width, H = foglio.height;
+    const k = Math.min((W * 0.95) / img.width, (H * 0.95) / img.height);
+    const w = img.width * k, h = img.height * k;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    const dati = ctx.getImageData(0, 0, W, H);
+    const d = dati.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 < 170 ? 33 : 255;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    ctx.putImageData(dati, 0, 0);
+  }));
 }
 
 // ---------- Colori e strumenti ----------
@@ -177,7 +289,10 @@ function aggiornaBarre() {
   document.documentElement.style.setProperty('--colore', anteprima);
   document.querySelectorAll('.tinta').forEach((b) => b.classList.toggle('attivo', b.dataset.colore === stato.colore));
   document.querySelectorAll('.spessore').forEach((b) => {
-    b.classList.toggle('attivo', stato.tool === 'pennello' && +b.dataset.spessore === stato.spessore);
+    b.classList.toggle('attivo', +b.dataset.spessore === stato.spessore);
+  });
+  document.querySelectorAll('.pennello').forEach((b) => {
+    b.classList.toggle('attivo', stato.tool === 'pennello' && stato.pennello === b.dataset.pennello);
   });
   document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('attivo', stato.tool === b.dataset.tool));
   document.querySelectorAll('.timbro').forEach((b) => {
@@ -188,7 +303,13 @@ function aggiornaBarre() {
 
 function collegaStrumenti() {
   document.querySelectorAll('.spessore').forEach((b) => b.addEventListener('click', () => {
+    // Solo la grandezza: vale per pennelli, gomma e timbri
     stato.spessore = +b.dataset.spessore;
+    Suoni.clic();
+    aggiornaBarre();
+  }));
+  document.querySelectorAll('.pennello').forEach((b) => b.addEventListener('click', () => {
+    stato.pennello = b.dataset.pennello;
     stato.tool = 'pennello';
     Suoni.clic();
     aggiornaBarre();
@@ -224,18 +345,70 @@ function timbra(x, y) {
   Suoni.pop();
 }
 
+function coloreTratto(t) {
+  if (stato.colore === 'arcobaleno') return `hsl(${t.tinta % 360}, 90%, 55%)`;
+  return stato.colore;
+}
+
+// Punti sparsi lungo il tratto, per pastello, spray e brillantini
+function lungoTratto(t, x, y, passo, fn) {
+  const d = Math.hypot(x - t.x, y - t.y);
+  const n = Math.max(1, Math.ceil(d / passo));
+  for (let i = 1; i <= n; i++) fn(t.x + ((x - t.x) * i) / n, t.y + ((y - t.y) * i) / n);
+}
+
+function scintilla(px, py, r) {
+  ctx.beginPath();
+  ctx.moveTo(px, py - r);
+  ctx.quadraticCurveTo(px, py, px + r, py);
+  ctx.quadraticCurveTo(px, py, px, py + r);
+  ctx.quadraticCurveTo(px, py, px - r, py);
+  ctx.quadraticCurveTo(px, py, px, py - r);
+  ctx.fill();
+}
+
 function segmento(t, x, y) {
   const gomma = stato.tool === 'gomma';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = gomma ? Math.max(SPESSORI[stato.spessore] * 1.8, 40) : SPESSORI[stato.spessore];
-  if (gomma) ctx.strokeStyle = '#fff';
-  else if (stato.colore === 'arcobaleno') ctx.strokeStyle = `hsl(${t.tinta % 360}, 90%, 55%)`;
-  else ctx.strokeStyle = stato.colore;
-  ctx.beginPath();
-  ctx.moveTo(t.x, t.y);
-  ctx.lineTo(x + 0.01, y);
-  ctx.stroke();
+  const w = SPESSORI[stato.spessore];
+  if (gomma || stato.pennello === 'pennarello') {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = gomma ? Math.max(w * 1.8, 40) : w;
+    ctx.strokeStyle = gomma ? '#fff' : coloreTratto(t);
+    ctx.beginPath();
+    ctx.moveTo(t.x, t.y);
+    ctx.lineTo(x + 0.01, y);
+    ctx.stroke();
+    return;
+  }
+  ctx.save();
+  ctx.fillStyle = coloreTratto(t);
+  if (stato.pennello === 'pastello') {
+    // Grana del pastello: tanti granelli semitrasparenti
+    ctx.globalAlpha = 0.45;
+    lungoTratto(t, x, y, 2, (px, py) => {
+      for (let i = 0; i < w * 0.8; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * w / 2;
+        ctx.fillRect(px + Math.cos(a) * r, py + Math.sin(a) * r, 1.6, 1.6);
+      }
+    });
+  } else if (stato.pennello === 'spray') {
+    lungoTratto(t, x, y, 4, (px, py) => {
+      for (let i = 0; i < w * 0.6; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * w * 1.3;
+        ctx.beginPath();
+        ctx.arc(px + Math.cos(a) * r, py + Math.sin(a) * r, 1 + Math.random(), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  } else {
+    lungoTratto(t, x, y, Math.max(6, w * 0.5), (px, py) => {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * w;
+      ctx.fillStyle = Math.random() < 0.3 ? '#FDD835' : coloreTratto(t);
+      scintilla(px + Math.cos(a) * r, py + Math.sin(a) * r, 3 + Math.random() * w * 0.35);
+    });
+  }
+  ctx.restore();
 }
 
 foglio.addEventListener('pointerdown', (e) => {
@@ -349,7 +522,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('#genitore').hidden) return;
   e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || TASTI_SISTEMA.has(e.key)) return;
-  if (!$('#inizio').hidden) return;
+  if (!$('#inizio').hidden || !album.hidden) return;
   const car = normalizza(e.key);
   if (gioco.aperto()) { gioco.tasto(car); return; }
   if (car) scriviLettera(car);
@@ -419,6 +592,7 @@ function apriGenitore() {
   $('#g-suoni').checked = imp.suoni;
   $('#g-voce').checked = imp.voce;
   $('#g-blocco').checked = imp.blocco;
+  document.querySelectorAll('[name="g-genere"]').forEach((r) => { r.checked = r.value === imp.genere; });
   $('#g-esci').hidden = !document.fullscreenElement;
   $('#genitore').hidden = false;
   navigator.keyboard?.unlock?.();
@@ -436,7 +610,9 @@ function applicaImpostazioni() {
 }
 
 function scaricaDisegno() {
-  foglio.toBlob((blob) => {
+  const tutto = copia(foglio);
+  tutto.getContext('2d').drawImage(contorno, 0, 0);
+  tutto.toBlob((blob) => {
     if (!blob) return;
     const ora = new Date();
     const due = (n) => String(n).padStart(2, '0');
@@ -450,19 +626,32 @@ function scaricaDisegno() {
 }
 
 $('#g-salva').addEventListener('click', scaricaDisegno);
+$('#g-carica').addEventListener('click', () => $('#g-file').click());
+$('#g-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  chiudiGenitore();
+  caricaDaColorare(file);
+});
 ['suoni', 'voce', 'blocco'].forEach((k) => $(`#g-${k}`).addEventListener('change', (e) => {
   imp[k] = e.target.checked;
   salvaImpostazioni(imp);
   applicaImpostazioni();
 }));
+document.querySelectorAll('[name="g-genere"]').forEach((r) => r.addEventListener('change', () => {
+  imp.genere = r.value;
+  salvaImpostazioni(imp);
+}));
 $('#g-esci').addEventListener('click', () => { esciSchermoIntero(); $('#g-esci').hidden = true; });
 $('#g-chiudi').addEventListener('click', chiudiGenitore);
 
 // ---------- Avvio ----------
-const gioco = creaGioco();
+const gioco = creaGioco(imp);
 
 costruisciColori();
 costruisciTimbri();
+costruisciAlbum();
 collegaStrumenti();
 applicaImpostazioni();
 adattaFoglio();

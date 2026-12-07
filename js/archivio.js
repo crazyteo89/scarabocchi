@@ -12,23 +12,23 @@ function apri() {
   });
 }
 
-export async function salvaUltimo(blob) {
+export async function salvaUltimo(blob, chiave = CHIAVE) {
   try {
     const db = await apri();
     await new Promise((ok, ko) => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(blob, CHIAVE);
+      tx.objectStore(STORE).put(blob, chiave);
       tx.oncomplete = ok;
       tx.onerror = () => ko(tx.error);
     });
   } catch { /* pazienza: si perde solo il ripristino */ }
 }
 
-export async function leggiUltimo() {
+export async function leggiUltimo(chiave = CHIAVE) {
   try {
     const db = await apri();
     return await new Promise((ok) => {
-      const r = db.transaction(STORE).objectStore(STORE).get(CHIAVE);
+      const r = db.transaction(STORE).objectStore(STORE).get(chiave);
       r.onsuccess = () => ok(r.result || null);
       r.onerror = () => ok(null);
     });
@@ -38,7 +38,7 @@ export async function leggiUltimo() {
 }
 
 // Impostazioni del genitore
-const PREDEFINITE = { suoni: true, voce: true, blocco: true };
+const PREDEFINITE = { suoni: true, voce: true, blocco: true, genere: 'f' };
 
 export function leggiImpostazioni() {
   try {
