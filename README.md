@@ -4,14 +4,14 @@ App di disegno e lettere per bambini piccoli. È una PWA: si gioca da qualsiasi 
 
 ## Cosa fa
 - **Colori grandi**: 9 colori + arcobaleno, 4 pennelli (pennarello, pastello, spray, brillantini), 3 grandezze, gomma, secchiello, annulla, foglio nuovo (annullabile).
-- **Timbri**: stella, cuore, sole, fiore, pesce, faccina. Trascinando lasciano una scia.
+- **Timbri**: stella, cuore, sole, fiore, pesce, faccina, palloncino. Trascinando lasciano una scia.
 - **Suoni**: note musicali mentre disegna (più acute in alto), pop sui timbri. Tutti sintetizzati, niente file.
 - **Lettere dalla tastiera**: ogni tasto scrive la lettera grande sul foglio e la voce la legge ("bi, come Balena"); i numeri mostrano le stelline e vengono letti. Gli altri tasti mettono un timbro a caso.
 - **Gioco ABC** (bottone in basso):
   - `A`: trova la lettera (tutte le 26) con la tastiera o toccando le tessere; se sbaglia le viene detto gentilmente quale ha premuto. Le tessere da toccare compaiono solo su touch (telefono, tablet).
   - `APE`: scrive lettera per lettera tutte le parole delle lettere più alcune extra.
 - Le parole sono in `js/lettere.js`: ogni lettera può averne più d'una e la tastiera le alterna.
-- **Disegni da colorare**: 8 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).
+- **Disegni da colorare**: 14 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla, palloncino, mela, barca, stella, nuvola, coccinella) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).
 - **Menu genitori**: tieni premuto il lucchetto in alto a destra per 2 secondi. Salva il disegno in PNG, carica un'immagine da colorare (resa in bianco e nero), attiva/disattiva suoni, voce e blocco, sceglie complimenti al femminile o al maschile. Il lucchetto c'è anche nel gioco.
 - L'ultimo disegno resta salvato e torna alla riapertura.
 

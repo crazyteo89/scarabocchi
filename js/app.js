@@ -350,6 +350,14 @@ function coloreTratto(t) {
   return stato.colore;
 }
 
+// Versione chiara del colore, per la base del pastello
+function schiarisci(colore, t) {
+  if (colore.startsWith('hsl')) return `hsl(${t.tinta % 360}, 90%, 78%)`;
+  const n = parseInt(colore.slice(1), 16);
+  const f = (v) => Math.round(v + (255 - v) * 0.5);
+  return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`;
+}
+
 // Punti sparsi lungo il tratto, per pastello, spray e brillantini
 function lungoTratto(t, x, y, passo, fn) {
   const d = Math.hypot(x - t.x, y - t.y);
@@ -384,12 +392,38 @@ function segmento(t, x, y) {
   ctx.save();
   ctx.fillStyle = coloreTratto(t);
   if (stato.pennello === 'pastello') {
-    // Grana del pastello: tanti granelli semitrasparenti
-    ctx.globalAlpha = 0.45;
-    lungoTratto(t, x, y, 2, (px, py) => {
-      for (let i = 0; i < w * 0.8; i++) {
-        const a = Math.random() * Math.PI * 2, r = Math.random() * w / 2;
-        ctx.fillRect(px + Math.cos(a) * r, py + Math.sin(a) * r, 1.6, 1.6);
+    // Pastello a cera: righe affiancate, alcune piene e altre più chiare
+    const d = Math.hypot(x - t.x, y - t.y) || 1;
+    const nx = -(y - t.y) / d, ny = (x - t.x) / d;
+    if (!t.righe || t.righe.w !== w) {
+      const n = Math.max(3, Math.round(w / 4));
+      t.righe = Array.from({ length: n }, (_, i) => ({
+        base: (i / (n - 1) - 0.5) * w * 0.85,
+        o: 0,
+        chiara: Math.random() < 0.4,
+      }));
+      t.righe.w = w;
+    }
+    const pieno = coloreTratto(t), chiaro = schiarisci(pieno, t);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = ((w * 0.85) / (t.righe.length - 1)) * 1.1;
+    for (const r of t.righe) {
+      // La riga ondeggia un poco, così non sembra fatta col righello
+      const prima = r.base + r.o;
+      r.o = Math.max(-1.5, Math.min(1.5, r.o + (Math.random() - 0.5)));
+      ctx.strokeStyle = r.chiara ? chiaro : pieno;
+      ctx.beginPath();
+      ctx.moveTo(t.x + nx * prima, t.y + ny * prima);
+      ctx.lineTo(x + nx * (r.base + r.o) + 0.01, y + ny * (r.base + r.o));
+      ctx.stroke();
+    }
+    // Grana della carta
+    ctx.fillStyle = '#fff';
+    ctx.globalAlpha = 0.5;
+    lungoTratto(t, x, y, 4, (px, py) => {
+      for (let i = 0; i < w * 0.12; i++) {
+        const o = (Math.random() - 0.5) * w * 0.85;
+        ctx.fillRect(px + nx * o, py + ny * o, 1.5, 1.5);
       }
     });
   } else if (stato.pennello === 'spray') {

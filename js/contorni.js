@@ -53,6 +53,37 @@ export const CONTORNI = [
     d: `M47 50Q22 6 10 30Q6 52 47 50ZM53 50Q78 6 90 30Q94 52 53 50ZM47 54Q16 60 22 80Q34 88 47 54ZM53 54Q84 60 78 80Q66 88 53 54Z
       M50 34Q55 52 50 76Q45 52 50 34ZM49 34Q44 22 38 18M51 34Q56 22 62 18${cerchio(26, 32, 6)}${cerchio(74, 32, 6)}`,
   },
+  {
+    id: 'palloncino',
+    nome: 'Palloncino',
+    d: 'M50 10C72 10 80 30 76 46C72 62 58 72 50 72C42 72 28 62 24 46C20 30 28 10 50 10ZM50 72L45 79H55ZM50 79Q60 85 48 90Q40 94 52 97M36 30Q38 21 46 19',
+  },
+  {
+    id: 'mela',
+    nome: 'Mela',
+    d: 'M50 32C40 22 16 26 16 52C16 76 34 92 50 84C66 92 84 76 84 52C84 26 60 22 50 32ZM50 32Q49 20 54 10M54 22Q68 8 78 18Q66 30 54 22Z',
+  },
+  {
+    id: 'barca',
+    nome: 'Barca',
+    d: 'M10 64H90L76 82H24ZM50 64V12M50 14L82 56H50ZM46 20L20 56H46ZM6 90q11-6 22 0t22 0t22 0t22 0',
+  },
+  {
+    id: 'stella',
+    nome: 'Stella',
+    d: `M50 8L61 38H93L67 57L77 88L50 69L23 88L33 57L7 38H39Z${cerchio(42, 48, 3)}${cerchio(58, 48, 3)}M43 58q7 6 14 0`,
+  },
+  {
+    id: 'nuvola',
+    nome: 'Nuvola',
+    d: 'M22 64C10 64 10 46 22 46C20 30 40 26 46 36C52 20 76 24 74 42C88 40 92 64 76 64ZM30 74l-4 10M50 74l-4 10M70 74l-4 10',
+  },
+  {
+    id: 'coccinella',
+    nome: 'Coccinella',
+    d: `${cerchio(50, 24, 12)}M50 34C24 34 18 58 22 72C28 92 72 92 78 72C82 58 76 34 50 34ZM50 34V87
+      ${cerchio(36, 52, 6)}${cerchio(64, 52, 6)}${cerchio(34, 72, 5)}${cerchio(66, 72, 5)}M44 14L36 4M56 14L64 4`,
+  },
 ];
 
 // Pagine da colorare scelte da noi, in disegni/

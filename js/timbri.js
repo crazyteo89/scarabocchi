@@ -120,6 +120,39 @@ function faccina(ctx, x, y, s, colore) {
   ctx.stroke();
 }
 
+function palloncino(ctx, x, y, s, colore) {
+  const cy = y - s * 0.1;
+  // Filo arricciato
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, cy + s * 0.38);
+  ctx.bezierCurveTo(x + s * 0.1, y + s * 0.38, x - s * 0.1, y + s * 0.42, x + s * 0.03, y + s * 0.5);
+  ctx.lineWidth = Math.max(1.5, s * 0.03);
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#555';
+  ctx.stroke();
+  ctx.restore();
+  // Nodino
+  ctx.beginPath();
+  ctx.moveTo(x, cy + s * 0.33);
+  ctx.lineTo(x + s * 0.06, cy + s * 0.41);
+  ctx.lineTo(x - s * 0.06, cy + s * 0.41);
+  ctx.closePath();
+  ctx.fillStyle = colore;
+  ctx.fill();
+  bordo(ctx, s, colore);
+  ctx.beginPath();
+  ctx.ellipse(x, cy, s * 0.28, s * 0.34, 0, 0, Math.PI * 2);
+  ctx.fillStyle = colore;
+  ctx.fill();
+  bordo(ctx, s, colore);
+  // Riflesso
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.1, cy - s * 0.14, s * 0.05, s * 0.09, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+  ctx.fill();
+}
+
 export const TIMBRI = [
   { id: 'stella', nome: 'Stella', disegna: stella },
   { id: 'cuore', nome: 'Cuore', disegna: cuore },
@@ -127,4 +160,5 @@ export const TIMBRI = [
   { id: 'fiore', nome: 'Fiore', disegna: fiore },
   { id: 'pesce', nome: 'Pesce', disegna: pesce },
   { id: 'faccina', nome: 'Faccina', disegna: faccina },
+  { id: 'palloncino', nome: 'Palloncino', disegna: palloncino },
 ];
