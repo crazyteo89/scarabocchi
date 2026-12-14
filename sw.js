@@ -1,5 +1,5 @@
 // Cache completa: l'app funziona anche offline
-const CACHE = 'scarabocchi-v11';
+const CACHE = 'scarabocchi-v12';
 const FILE = [
   './',
   'index.html',
@@ -20,7 +20,9 @@ const FILE = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting()));
+  // reload: file presi dal server, non dalla cache del browser già vecchia
+  const nuovi = FILE.map((f) => new Request(f, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(nuovi)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

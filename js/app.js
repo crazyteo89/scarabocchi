@@ -40,29 +40,38 @@ const imp = leggiImpostazioni();
 const box = $('#foglio-box');
 const foglio = $('#foglio');
 const ctx = foglio.getContext('2d');
+const carta = $('#carta');
 const contorno = $('#contorno');
 const cctx = contorno.getContext('2d');
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-function adattaFoglio() {
-  const r = box.getBoundingClientRect();
-  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
-  if (!w || !h || (w === foglio.width && h === foglio.height)) return;
-  let vecchio = null;
-  if (foglio.width > 1) {
-    vecchio = document.createElement('canvas');
-    vecchio.width = foglio.width;
-    vecchio.height = foglio.height;
-    vecchio.getContext('2d').drawImage(foglio, 0, 0);
-  }
-  const linee = copia(contorno);
+// Foglio ancora vuoto: può cambiare forma col box
+let intatto = true;
+
+// Il foglio ha una misura fissa: girando lo schermo cambia solo come si vede
+function dimensiona(w, h) {
   foglio.width = contorno.width = w;
   foglio.height = contorno.height = h;
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, w, h);
-  if (vecchio) ctx.drawImage(vecchio, 0, 0);
-  cctx.drawImage(linee, 0, 0);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  adattaFoglio();
+}
+
+// Foglio nuovo: prende la forma dello spazio di adesso
+function formaDelBox() {
+  const r = box.getBoundingClientRect();
+  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (w && h && (w !== foglio.width || h !== foglio.height)) dimensiona(w, h);
+}
+
+function adattaFoglio() {
+  const r = box.getBoundingClientRect();
+  const { width, height } = lato();
+  if (!r.width || !r.height) return;
+  const k = Math.min(r.width / width, r.height / height);
+  carta.style.width = `${width * k}px`;
+  carta.style.height = `${height * k}px`;
 }
 
 function copia(tela, c = document.createElement('canvas')) {
@@ -114,6 +123,7 @@ function salvaPassato() {
 function annulla() {
   const c = passato.pop();
   if (!c) { Suoni.no(); return; }
+  if (c.foglio.width !== foglio.width || c.foglio.height !== foglio.height) dimensiona(c.foglio.width, c.foglio.height);
   inPixel(() => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, foglio.width, foglio.height);
@@ -128,6 +138,7 @@ function annulla() {
 
 function foglioNuovo() {
   salvaPassato();
+  formaDelBox();
   inPixel(() => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, foglio.width, foglio.height);
@@ -138,10 +149,12 @@ function foglioNuovo() {
   void box.offsetWidth;
   box.classList.add('scossa');
   modificato();
+  intatto = true;
 }
 
 let timerSalva = 0;
 function modificato() {
+  intatto = false;
   clearTimeout(timerSalva);
   timerSalva = setTimeout(() => foglio.toBlob((b) => b && salvaUltimo(b)), 1500);
 }
@@ -151,7 +164,10 @@ async function ripristina() {
   if (!blob) return;
   try {
     const img = await createImageBitmap(blob);
+    // Il disegno salvato tiene la sua forma, anche se lo schermo è girato
+    dimensiona(img.width, img.height);
     inPixel(() => ctx.drawImage(img, 0, 0));
+    intatto = false;
   } catch { /* disegno illeggibile: si parte dal bianco */ }
   const linee = await leggiUltimo('contorno');
   try { if (linee) cctx.drawImage(await createImageBitmap(linee), 0, 0); } catch { /* senza contorno */ }
@@ -160,6 +176,7 @@ async function ripristina() {
 // Foglio bianco con sopra un disegno da colorare
 function nuovoDaColorare(disegna) {
   salvaPassato();
+  formaDelBox();
   inPixel(() => {
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, foglio.width, foglio.height);
@@ -333,10 +350,12 @@ const tratti = new Map();
 
 function punto(e) {
   const r = foglio.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
+  const k = lato().width / r.width;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
 }
 
-function lato() { return foglio.getBoundingClientRect(); }
+// Misura del foglio in punti di disegno, non quella sullo schermo
+function lato() { return { width: foglio.width / dpr, height: foglio.height / dpr }; }
 
 function timbra(x, y) {
   const t = stato.timbro || TIMBRI[0];
@@ -688,10 +707,13 @@ costruisciTimbri();
 costruisciAlbum();
 collegaStrumenti();
 applicaImpostazioni();
-adattaFoglio();
+formaDelBox();
 aggiornaBarre();
 ripristina();
-new ResizeObserver(() => { adattaFoglio(); anteprimeTimbri(); }).observe(box);
+new ResizeObserver(() => {
+  if (intatto) formaDelBox(); else adattaFoglio();
+  anteprimeTimbri();
+}).observe(box);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
