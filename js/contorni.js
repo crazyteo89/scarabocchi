@@ -84,6 +84,65 @@ export const CONTORNI = [
     d: `${cerchio(50, 24, 12)}M50 34C24 34 18 58 22 72C28 92 72 92 78 72C82 58 76 34 50 34ZM50 34V87
       ${cerchio(36, 52, 6)}${cerchio(64, 52, 6)}${cerchio(34, 72, 5)}${cerchio(66, 72, 5)}M44 14L36 4M56 14L64 4`,
   },
+  {
+    id: 'tartaruga',
+    nome: 'Tartaruga',
+    d: `M16 62C16 24 74 24 74 62ZM74 58C72 40 94 38 95 53C95 66 82 66 74 62M24 62V76H37V62M53 62V76H66V62M17 54L6 64L16 62
+      ${cerchio(45, 48, 8)}${cerchio(28, 53, 5)}${cerchio(62, 53, 5)}${cerchio(86, 50, 2)}M84 58q4 1 6-2`,
+  },
+  {
+    id: 'lumaca',
+    nome: 'Lumaca',
+    d: `${cerchio(58, 46, 26)}${cerchio(58, 46, 16)}${cerchio(58, 46, 7)}M36 60C30 62 29 56 28 46C26 32 8 32 8 48C8 68 14 84 28 84H94Q88 72 77 64
+      M13 38L9 25M22 37L27 25${cerchio(8, 22, 3)}${cerchio(28, 22, 3)}${cerchio(16, 47, 2.5)}M12 55q5 4 9 0`,
+  },
+  {
+    id: 'balena',
+    nome: 'Balena',
+    d: `M8 58C8 32 50 30 62 50C68 60 77 58 79 44C70 42 66 34 68 26C77 26 82 31 84 37C86 31 91 26 98 27C99 35 95 42 88 44C90 72 72 84 46 84C22 84 8 74 8 58Z
+      M10 66Q34 74 60 82M36 32Q36 18 26 16M36 32Q36 18 46 16${cerchio(26, 56, 3)}`,
+  },
+  {
+    id: 'razzo',
+    nome: 'Razzo',
+    d: `M50 6C66 20 70 42 66 68H34C30 42 34 20 50 6ZM38.7 20.7Q50 26 61.3 20.7M32.5 48L18 66V84L34 68ZM67.5 48L82 66V84L66 68Z
+      M40 68Q38 84 50 95Q62 84 60 68${cerchio(50, 42, 9)}`,
+  },
+  {
+    id: 'pianeta',
+    nome: 'Pianeta',
+    d: `${cerchio(50, 50, 25)}M25.5 45C6 56 2 68 14 70C36 72 86 46 94 32C98 23 86 24 72.5 38.5M26.5 58C40 58 62 47 72 38.5
+      M16 10L19 19L28 22L19 25L16 34L13 25L4 22L13 19ZM82 66L85 75L94 78L85 81L82 90L79 81L70 78L79 75Z`,
+  },
+  {
+    id: 'treno',
+    nome: 'Treno',
+    d: `M12 44H58V72H12ZM58 26H88V72H58ZM54 17H92V26H54ZM65 34H81V48H65ZM20 44V31H16V23H34V31H30V44M12 58L3 72H12
+      ${cerchio(24, 81, 9)}${cerchio(46, 81, 9)}${cerchio(75, 81, 9)}${cerchio(28, 13, 5)}${cerchio(40, 8, 6)}`,
+  },
+  {
+    id: 'gelato',
+    nome: 'Gelato',
+    d: `M28 50H72L50 95ZM28 50C16 50 17 34 30 34C30 14 70 14 70 34C83 34 84 50 72 50M30 34Q50 46 70 34M34 62Q50 68 66 62M41 76Q50 80 59 76${cerchio(50, 12, 7)}`,
+  },
+  {
+    id: 'fungo',
+    nome: 'Fungo',
+    d: `M10 50C10 6 90 6 90 50Q50 62 10 50ZM36 55C38 70 34 80 32 92H68C66 80 62 70 64 55
+      ${cerchio(50, 32, 8)}${cerchio(27, 40, 5)}${cerchio(73, 40, 5)}${cerchio(44, 70, 2)}${cerchio(56, 70, 2)}M44 78q6 5 12 0`,
+  },
+  {
+    id: 'ombrello',
+    nome: 'Ombrello',
+    d: `M8 54C10 6 90 6 92 54Q81 44 71 54Q60 44 50 54Q40 44 29 54Q19 44 8 54ZM50 18Q28 28 29 54M50 18Q72 28 71 54M50 18V9
+      M50 54V82Q50 93 41 93Q32 93 32 84`,
+  },
+  {
+    id: 'pupazzo',
+    nome: 'Pupazzo di neve',
+    d: `${cerchio(50, 72, 22)}${cerchio(50, 36, 14)}M32 17H68V23H32ZM39 17V3H61V17M50 36L64 39L50 41Z${cerchio(44, 32, 2)}${cerchio(56, 32, 2)}
+      ${cerchio(50, 61, 2.5)}${cerchio(50, 71, 2.5)}${cerchio(50, 81, 2.5)}M30 64L12 50M18 55L9 58M70 64L88 50M82 55L91 58`,
+  },
 ];
 
 // Pagine da colorare scelte da noi, in disegni/

@@ -1,8 +1,11 @@
-// Gioco delle lettere: "trova la lettera" e "scrivi la parola", con tastiera o toccando le tessere
-import { LETTERE, ALFABETO, PAROLE, normalizza, parla } from './lettere.js';
+// Giochi: "trova la lettera" e "scrivi la parola" (tastiera o tessere), "conta" e "ricalca"
+import { LETTERE, ALFABETO, PAROLE, NUMERI, DA_CONTARE, normalizza, parla } from './lettere.js';
 import { Suoni } from './suoni.js';
+import { creaRicalco } from './ricalco.js';
 
 const COLORI = ['#E53935', '#FB8C00', '#43A047', '#1E88E5', '#8E24AA', '#EC407A'];
+// Lettere con pochi tratti: si ricalcano per prime
+const FACILI = [...'ILOTVCUE'];
 const caso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const mescola = (lista) => lista.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
@@ -22,9 +25,22 @@ export function creaGioco(imp) {
   let indice = 0;
   let inPausa = false;
   let timerAiuto = 0;
+  let timerNuovo = 0;
+  let timerRipeti = 0;
+  let quanti = 0;
+  let contati = 0;
+  let cosa = null;
+  let giriConta = 0;
+  let giriRicalca = 0;
+
+  function fermaTimer() {
+    [timerAiuto, timerNuovo, timerRipeti].forEach(clearTimeout);
+  }
 
   function scegliModo(m) {
+    fermaTimer();
     modo = m;
+    box.classList.toggle('senza-aiuto', m === 'conta' || m === 'ricalca');
     bottoniModo.forEach((b) => b.classList.toggle('attivo', b.dataset.modo === m));
     nuovo();
   }
@@ -33,7 +49,9 @@ export function creaGioco(imp) {
     inPausa = false;
     aiuto.innerHTML = '';
     if (modo === 'lettera') nuovaLettera();
-    else nuovaParola();
+    else if (modo === 'parola') nuovaParola();
+    else if (modo === 'conta') nuovaConta();
+    else nuovoRicalco();
   }
 
   // Tessere grandi da toccare: le lettere giuste più qualche distrattore
@@ -85,6 +103,79 @@ export function creaGioco(imp) {
     ripeti();
   }
 
+  // Conta: si tocca in qualsiasi ordine e non si può sbagliare
+  function nuovaConta() {
+    const massimo = Math.min(9, 3 + Math.floor(giriConta / 3));
+    let n, c;
+    do { n = 1 + Math.floor(Math.random() * massimo); } while (n === quanti);
+    do { c = caso(DA_CONTARE); } while (c === cosa);
+    quanti = n;
+    cosa = c;
+    contati = 0;
+    scena.style.setProperty('--c', caso(COLORI));
+    scena.innerHTML = `
+      <div class="g-numero">&nbsp;</div>
+      <div class="g-oggetti">${`<button class="oggetto" tabindex="-1">${c.emoji}</button>`.repeat(n)}</div>`;
+    scena.querySelectorAll('.oggetto').forEach((b) => b.addEventListener('pointerdown', () => conta(b)));
+    misuraOggetti();
+    ripeti();
+  }
+
+  function misuraOggetti() {
+    const inPiedi = window.innerHeight > window.innerWidth;
+    const colonne = inPiedi ? Math.min(quanti, 3) : quanti > 5 ? Math.ceil(quanti / 2) : quanti;
+    const righe = Math.ceil(quanti / colonne);
+    const lato = Math.floor(Math.min((window.innerWidth * 0.9) / colonne, (window.innerHeight * 0.52) / righe, 190));
+    scena.style.setProperty('--lato', `${lato}px`);
+    scena.style.setProperty('--colonne', colonne);
+  }
+
+  function conta(b) {
+    if (inPausa || !b || b.classList.contains('contato')) return;
+    contati++;
+    b.classList.add('contato');
+    const numero = scena.querySelector('.g-numero');
+    numero.textContent = contati;
+    if (contati < quanti) {
+      Suoni.colore(contati - 1);
+      parla(NUMERI[contati]);
+      return;
+    }
+    inPausa = true;
+    giriConta++;
+    const detto = NUMERI[quanti];
+    const totale = quanti === 1 ? `È ${cosa.uno}` : `Sono ${detto} ${cosa.tanti.split(' ')[1]}`;
+    festeggia(numero, `${detto}! ${totale}! Brav${fine()}!`);
+    timerNuovo = setTimeout(nuovo, 3800);
+  }
+
+  function nuovoRicalco() {
+    let l;
+    do { l = caso(giriRicalca < 5 ? FACILI : ALFABETO); } while (l === bersaglio);
+    bersaglio = l;
+    const [testo, emoji] = caso(LETTERE[l].parole);
+    parolaBersaglio = testo;
+    const colore = caso(COLORI);
+    scena.style.setProperty('--c', colore);
+    scena.innerHTML = `
+      <div class="g-ricalca">
+        <div class="g-traccia"></div>
+        <div>
+          <div class="g-emoji">${emoji}</div>
+          <div class="g-parola"><b>${testo[0]}</b>${testo.slice(1).toLowerCase()}</div>
+        </div>
+      </div>`;
+    const traccia = scena.querySelector('.g-traccia');
+    scena.querySelector('.g-emoji').addEventListener('click', ripeti);
+    creaRicalco(traccia, l, colore, () => {
+      inPausa = true;
+      giriRicalca++;
+      festeggia(traccia, `Brav${fine()}! ${LETTERE[l].nome}, come ${testo}!`);
+      timerNuovo = setTimeout(nuovo, 2800);
+    });
+    ripeti();
+  }
+
   function aggiornaCaselle() {
     scena.querySelectorAll('.casella').forEach((c, i) => {
       c.classList.toggle('fatta', i < indice);
@@ -98,6 +189,11 @@ export function creaGioco(imp) {
     if (modo === 'lettera') {
       const nome = LETTERE[bersaglio].nome;
       parla(`Trova la ${nome}! ${nome}, come ${parolaBersaglio}`);
+    } else if (modo === 'conta') {
+      parla(quanti === 1 ? `Tocca ${cosa.uno}!` : `Contiamo ${cosa.tanti}!`);
+    } else if (modo === 'ricalca') {
+      const nome = LETTERE[bersaglio].nome;
+      parla(`Colora la ${nome} col dito! ${nome}, come ${parolaBersaglio}`);
     } else {
       const nome = LETTERE[attesa()].nome;
       parla(indice === 0 ? `Scriviamo ${parola.parola.toLowerCase()}! Trova la ${nome}` : `Ora la ${nome}`);
@@ -120,12 +216,16 @@ export function creaGioco(imp) {
   }
 
   function tasto(car) {
-    if (inPausa || !car) return;
+    if (inPausa) return;
+    // Conta e ricalca: va bene qualsiasi tasto
+    if (modo === 'conta') { conta(scena.querySelector('.oggetto:not(.contato)')); return; }
+    if (modo === 'ricalca') { ripeti(); return; }
+    if (!car) return;
     if (modo === 'lettera') {
       if (car === bersaglio) {
         inPausa = true;
         festeggia(scena.querySelector('.g-lettera'), `Brav${fine()}! ${LETTERE[car].nome}!`);
-        setTimeout(nuovo, 2200);
+        timerNuovo = setTimeout(nuovo, 2200);
       } else {
         Suoni.boing();
         mostraAiuto(car);
@@ -139,10 +239,11 @@ export function creaGioco(imp) {
       if (indice === parola.parola.length) {
         inPausa = true;
         festeggia(scena.querySelector('.g-caselle'), `Bravissim${fine()}! Hai scritto ${parola.parola.toLowerCase()}!`);
-        setTimeout(nuovo, 2800);
+        timerNuovo = setTimeout(nuovo, 2800);
       } else {
         parla(LETTERE[car].nome);
-        setTimeout(() => { if (!inPausa) ripeti(); }, 900);
+        clearTimeout(timerRipeti);
+        timerRipeti = setTimeout(() => { if (!inPausa) ripeti(); }, 900);
       }
     } else {
       Suoni.boing();
@@ -151,6 +252,7 @@ export function creaGioco(imp) {
   }
 
   bottoniModo.forEach((b) => b.addEventListener('click', () => { Suoni.clic(); scegliModo(b.dataset.modo); }));
+  window.addEventListener('resize', () => { if (!box.hidden && modo === 'conta') misuraOggetti(); });
 
   return {
     apri() {
@@ -159,7 +261,7 @@ export function creaGioco(imp) {
     },
     chiudi() {
       box.hidden = true;
-      clearTimeout(timerAiuto);
+      fermaTimer();
       if ('speechSynthesis' in window) speechSynthesis.cancel();
     },
     aperto: () => !box.hidden,

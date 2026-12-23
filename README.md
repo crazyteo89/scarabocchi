@@ -3,15 +3,17 @@
 App di disegno e lettere per bambini piccoli. È una PWA: si gioca da qualsiasi browser (computer, tablet, telefono) e si può installare come app. Funziona offline, senza account e senza pubblicità.
 
 ## Cosa fa
-- **Colori grandi**: 9 colori + arcobaleno, 4 pennelli (pennarello, pastello, spray, brillantini), 3 grandezze, gomma, secchiello, annulla, foglio nuovo (annullabile).
-- **Timbri**: stella, cuore, sole, fiore, pesce, faccina, palloncino. Trascinando lasciano una scia.
+- **Colori grandi**: 9 colori + arcobaleno, 4 pennelli (pennarello, pastello, spray, brillantini), 3 grandezze, gomma, secchiello, specchio (disegna uguale dai due lati), annulla, foglio nuovo (annullabile).
+- **Timbri**: stella, cuore, sole, fiore, pesce, faccina, palloncino, farfalla, gatto, macchina, casa. Trascinando lasciano una scia.
 - **Suoni**: note musicali mentre disegna (più acute in alto), pop sui timbri. Tutti sintetizzati, niente file.
 - **Lettere dalla tastiera**: ogni tasto scrive la lettera grande sul foglio e la voce la legge ("bi, come Balena"); i numeri mostrano le stelline e vengono letti. Gli altri tasti mettono un timbro a caso.
 - **Gioco ABC** (bottone in basso):
   - `A`: trova la lettera (tutte le 26) con la tastiera o toccando le tessere; se sbaglia le viene detto gentilmente quale ha premuto. Le tessere da toccare compaiono solo su touch (telefono, tablet).
   - `APE`: scrive lettera per lettera tutte le parole delle lettere più alcune extra.
+  - `123`: conta gli oggetti toccandoli in qualsiasi ordine (o con un tasto qualsiasi). Si parte da 3 al massimo e si arriva piano a 9; non si può sbagliare.
+  - `✏️`: ricalca la lettera col dito o col mouse, seguendo il pallino. Prima le lettere più facili, poi tutte.
 - Le parole sono in `js/lettere.js`: ogni lettera può averne più d'una e la tastiera le alterna.
-- **Disegni da colorare**: 14 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla, palloncino, mela, barca, stella, nuvola, coccinella) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).
+- **Disegni da colorare**: 24 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla, palloncino, mela, barca, stella, nuvola, coccinella, tartaruga, lumaca, balena, razzo, pianeta, treno, gelato, fungo, ombrello, pupazzo di neve) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).
 - **Menu genitori**: tieni premuto il lucchetto in alto a destra per 2 secondi. Salva il disegno in PNG, carica un'immagine da colorare (resa in bianco e nero), attiva/disattiva suoni, voce e blocco, sceglie complimenti al femminile o al maschile. Il lucchetto c'è anche nel gioco.
 - L'ultimo disegno resta salvato e torna alla riapertura.
 
@@ -47,8 +49,9 @@ Usa la sintesi vocale del dispositivo e sceglie da sola la più naturale disponi
 ## Struttura
 - `index.html`, `css/stile.css`
 - `js/app.js` foglio, strumenti, tastiera, blocco e menu genitori
-- `js/gioco.js` gioco delle lettere
-- `js/lettere.js` alfabeto, parole e voce
+- `js/gioco.js` giochi: lettere, parole, conta, ricalca
+- `js/ricalco.js` tratti delle lettere da ricalcare
+- `js/lettere.js` alfabeto, parole, cose da contare e voce
 - `js/timbri.js`, `js/riempi.js`, `js/suoni.js`, `js/archivio.js`
 - `sw.js`, `manifest.webmanifest`, `icone/`
 

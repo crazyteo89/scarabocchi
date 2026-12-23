@@ -33,6 +33,7 @@ const stato = {
   pennello: 'pennarello',
   spessore: 1,
   timbro: null,
+  specchio: false,
 };
 const imp = leggiImpostazioni();
 
@@ -315,6 +316,8 @@ function aggiornaBarre() {
   document.querySelectorAll('.timbro').forEach((b) => {
     b.classList.toggle('attivo', stato.tool === 'timbro' && stato.timbro?.id === b.dataset.timbro);
   });
+  $('#specchio').classList.toggle('attivo', stato.specchio);
+  carta.classList.toggle('specchio', stato.specchio);
   anteprimeTimbri();
 }
 
@@ -336,6 +339,12 @@ function collegaStrumenti() {
     Suoni.clic();
     aggiornaBarre();
   }));
+  // Si accende e si spegne: vale per pennelli, gomma e timbri
+  $('#specchio').addEventListener('click', () => {
+    stato.specchio = !stato.specchio;
+    Suoni.clic();
+    aggiornaBarre();
+  });
   $('#annulla').addEventListener('click', annulla);
   $('#cestino').addEventListener('click', foglioNuovo);
   $('#apri-gioco').addEventListener('click', () => { Suoni.pop(); gioco.apri(); });
@@ -360,7 +369,15 @@ function lato() { return { width: foglio.width / dpr, height: foglio.height / dp
 function timbra(x, y) {
   const t = stato.timbro || TIMBRI[0];
   const misura = 90 * SCALA_TIMBRI[stato.spessore];
-  t.disegna(ctx, x, y, misura, coloreAttuale());
+  const colore = coloreAttuale();
+  t.disegna(ctx, x, y, misura, colore);
+  if (stato.specchio) {
+    ctx.save();
+    ctx.translate(lato().width, 0);
+    ctx.scale(-1, 1);
+    t.disegna(ctx, x, y, misura, colore);
+    ctx.restore();
+  }
   Suoni.pop();
 }
 
@@ -480,7 +497,9 @@ foglio.addEventListener('pointerdown', (e) => {
   const t = { x: p.x, y: p.y, strada: 0, suono: 0, tinta: Math.random() * 360 };
   tratti.set(e.pointerId, t);
   if (stato.tool === 'timbro') { timbra(p.x, p.y); return; }
+  if (stato.specchio) t.gemello = { ...t, x: lato().width - p.x };
   segmento(t, p.x, p.y);
+  if (t.gemello) segmento(t.gemello, t.gemello.x, p.y);
   Suoni.tocco(p.y / lato().height);
 });
 
@@ -499,6 +518,13 @@ foglio.addEventListener('pointermove', (e) => {
     } else {
       t.tinta += d * 0.8;
       segmento(t, p.x, p.y);
+      if (t.gemello) {
+        const g = t.gemello, gx = lato().width - p.x;
+        g.tinta = t.tinta;
+        segmento(g, gx, p.y);
+        g.x = gx;
+        g.y = p.y;
+      }
       t.suono += d;
       if (t.suono > 70) { Suoni.tocco(p.y / h); t.suono = 0; }
     }

@@ -30,6 +30,14 @@ export const LETTERE = {
 
 export const NUMERI = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove'];
 
+// Cose da contare: singolare e plurale con l'articolo
+export const DA_CONTARE = [
+  ['🍎', 'una mela', 'le mele'], ['🐟', 'un pesce', 'i pesci'], ['⭐', 'una stella', 'le stelle'],
+  ['🐱', 'un gatto', 'i gatti'], ['🌸', 'un fiore', 'i fiori'], ['🚗', 'una macchina', 'le macchine'],
+  ['🐥', 'un pulcino', 'i pulcini'], ['🍓', 'una fragola', 'le fragole'], ['🎈', 'un palloncino', 'i palloncini'],
+  ['🐞', 'una coccinella', 'le coccinelle'], ['🐸', 'una rana', 'le rane'], ['🍪', 'un biscotto', 'i biscotti'],
+].map(([emoji, uno, tanti]) => ({ emoji, uno, tanti }));
+
 export const ALFABETO = Object.keys(LETTERE);
 
 // Parole extra solo per il gioco, oltre a quelle delle lettere
