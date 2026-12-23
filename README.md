@@ -10,7 +10,7 @@ App di disegno e lettere per bambini piccoli. È una PWA: si gioca da qualsiasi 
 - **Gioco ABC** (bottone in basso):
   - `A`: trova la lettera (tutte le 26) con la tastiera o toccando le tessere; se sbaglia le viene detto gentilmente quale ha premuto. Le tessere da toccare compaiono solo su touch (telefono, tablet).
   - `APE`: scrive lettera per lettera tutte le parole delle lettere più alcune extra.
-  - `123`: conta gli oggetti toccandoli in qualsiasi ordine (o con un tasto qualsiasi). Si parte da 3 al massimo e si arriva piano a 9; non si può sbagliare.
+  - `123`: conta gli oggetti toccandoli in qualsiasi ordine (o con un tasto qualsiasi). Si parte da 3 al massimo e si sale di 1 a ogni giro fino a 9, ricordando dove si era arrivati; non si può sbagliare.
   - `✏️`: ricalca la lettera col dito o col mouse, seguendo il pallino. Prima le lettere più facili, poi tutte.
 - Le parole sono in `js/lettere.js`: ogni lettera può averne più d'una e la tastiera le alterna.
 - **Disegni da colorare**: 24 contorni pronti (sole, casa, gatto, pesce, fiore, albero, macchina, farfalla, palloncino, mela, barca, stella, nuvola, coccinella, tartaruga, lumaca, balena, razzo, pianeta, treno, gelato, fungo, ombrello, pupazzo di neve) da riempire col secchiello, più eventuali pagine personali in `disegni/` (solo in locale, escluse da git).

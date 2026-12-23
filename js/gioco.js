@@ -1,6 +1,7 @@
 // Giochi: "trova la lettera" e "scrivi la parola" (tastiera o tessere), "conta" e "ricalca"
 import { LETTERE, ALFABETO, PAROLE, NUMERI, DA_CONTARE, normalizza, parla } from './lettere.js';
 import { Suoni } from './suoni.js';
+import { salvaImpostazioni } from './archivio.js';
 import { creaRicalco } from './ricalco.js';
 
 const COLORI = ['#E53935', '#FB8C00', '#43A047', '#1E88E5', '#8E24AA', '#EC407A'];
@@ -30,7 +31,6 @@ export function creaGioco(imp) {
   let quanti = 0;
   let contati = 0;
   let cosa = null;
-  let giriConta = 0;
   let giriRicalca = 0;
 
   function fermaTimer() {
@@ -105,9 +105,8 @@ export function creaGioco(imp) {
 
   // Conta: si tocca in qualsiasi ordine e non si può sbagliare
   function nuovaConta() {
-    const massimo = Math.min(9, 3 + Math.floor(giriConta / 3));
     let n, c;
-    do { n = 1 + Math.floor(Math.random() * massimo); } while (n === quanti);
+    do { n = 1 + Math.floor(Math.random() * imp.contaFino); } while (n === quanti);
     do { c = caso(DA_CONTARE); } while (c === cosa);
     quanti = n;
     cosa = c;
@@ -142,7 +141,11 @@ export function creaGioco(imp) {
       return;
     }
     inPausa = true;
-    giriConta++;
+    // Un oggetto in più a ogni giro, ricordato alla prossima apertura
+    if (imp.contaFino < 9) {
+      imp.contaFino++;
+      salvaImpostazioni(imp);
+    }
     const detto = NUMERI[quanti];
     const totale = quanti === 1 ? `È ${cosa.uno}` : `Sono ${detto} ${cosa.tanti.split(' ')[1]}`;
     festeggia(numero, `${detto}! ${totale}! Brav${fine()}!`);

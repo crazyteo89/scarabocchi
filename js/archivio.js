@@ -38,7 +38,7 @@ export async function leggiUltimo(chiave = CHIAVE) {
 }
 
 // Impostazioni del genitore
-const PREDEFINITE = { suoni: true, voce: true, blocco: true, genere: 'f' };
+const PREDEFINITE = { suoni: true, voce: true, blocco: true, genere: 'f', contaFino: 3 };
 
 export function leggiImpostazioni() {
   try {

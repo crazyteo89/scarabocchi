@@ -1,5 +1,5 @@
 // Cache completa: l'app funziona anche offline
-const CACHE = 'scarabocchi-v13';
+const CACHE = 'scarabocchi-v14';
 const FILE = [
   './',
   'index.html',
