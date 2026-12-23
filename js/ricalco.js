@@ -31,19 +31,28 @@ const TRATTI = {
 };
 
 const LATO = 600;
-const RAGGIO = 13;
-const BASTA = 0.85;
+const SPESSORE = 18;
+const RAGGIO = 15;
+const SCARTO = 2; // filo di bianco che si può lasciare ai bordi
 
-// Punti lungo la lettera: servono a capire quanto è già colorata
+// Punti da colorare: prima la linea centrale, poi tutta la larghezza della lettera
 function campiona(d) {
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   p.setAttribute('d', d);
   const lungo = p.getTotalLength();
   const n = Math.round(lungo / 4);
-  return Array.from({ length: n + 1 }, (_, i) => {
+  const linea = Array.from({ length: n + 1 }, (_, i) => {
     const { x, y } = p.getPointAtLength((lungo * i) / n);
     return { x, y, fatto: false };
   });
+  const area = [];
+  for (let y = 0; y <= 100; y += 2.5) {
+    for (let x = 0; x <= 100; x += 2.5) {
+      const vicino = linea.findIndex((q) => Math.hypot(q.x - x, q.y - y) <= SPESSORE / 2);
+      if (vicino >= 0) area.push({ x, y, vicino, fatto: false });
+    }
+  }
+  return [...linea, ...area.sort((a, b) => a.vicino - b.vicino)];
 }
 
 // Distanza del punto p dal pezzetto di tratto a-b
@@ -69,7 +78,7 @@ export function creaRicalco(box, lettera, colore, finito) {
 
   function lettera100(tinta) {
     ctx.strokeStyle = tinta;
-    ctx.lineWidth = 18;
+    ctx.lineWidth = SPESSORE;
     ctx.stroke(new Path2D(d));
   }
   lettera100('#fff');
@@ -95,17 +104,17 @@ export function creaRicalco(box, lettera, colore, finito) {
 
   function traccia(a, b) {
     ctx.strokeStyle = colore;
-    ctx.lineWidth = 26;
+    ctx.lineWidth = RAGGIO * 2;
     ctx.beginPath();
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x + 0.01, b.y);
     ctx.stroke();
     let nuovi = 0;
     for (const p of punti) {
-      if (!p.fatto && distanza(p, a, b) < RAGGIO) { p.fatto = true; nuovi++; }
+      if (!p.fatto && distanza(p, a, b) < RAGGIO + SCARTO) { p.fatto = true; nuovi++; }
     }
     if (!nuovi) return;
-    if (punti.filter((p) => p.fatto).length >= punti.length * BASTA) {
+    if (punti.every((p) => p.fatto)) {
       completa = true;
       lettera100(colore);
       finito();
