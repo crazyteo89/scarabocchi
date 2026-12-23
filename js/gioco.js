@@ -34,11 +34,14 @@ export function creaGioco(imp) {
   let quanti = 0;
   let contati = 0;
   let cosa = null;
-  let giriRicalca = 0;
-  let giriVerso = 0;
-  let giriMisura = 0;
   let cercato = '.oggetto'; // selettore delle figure giuste da toccare
   let ordine = [];
+
+  // Giri fatti, ricordati alla prossima apertura: decidono la difficoltà
+  function giroFatto(nome) {
+    imp[nome]++;
+    salvaImpostazioni(imp);
+  }
 
   function fermaTimer() {
     [timerAiuto, timerNuovo, timerRipeti].forEach(clearTimeout);
@@ -117,7 +120,9 @@ export function creaGioco(imp) {
   // Conta: si tocca in qualsiasi ordine e non si può sbagliare
   function nuovaConta() {
     let n, c;
-    do { n = 1 + Math.floor(Math.random() * imp.contaFino); } while (n === quanti);
+    // Salendo spariscono i numeri più piccoli
+    const da = Math.max(1, Math.floor(imp.contaFino / 3));
+    do { n = da + Math.floor(Math.random() * (imp.contaFino - da + 1)); } while (n === quanti);
     do { c = caso(DA_CONTARE); } while (c === cosa);
     quanti = n;
     cercato = '.oggetto';
@@ -154,9 +159,9 @@ export function creaGioco(imp) {
       return;
     }
     inPausa = true;
-    // Un oggetto in più a ogni giro, ricordato alla prossima apertura
+    // Due oggetti in più a ogni giro, ricordati alla prossima apertura
     if (imp.contaFino < 9) {
-      imp.contaFino++;
+      imp.contaFino = Math.min(9, imp.contaFino + 2);
       salvaImpostazioni(imp);
     }
     const detto = NUMERI[quanti];
@@ -227,15 +232,15 @@ export function creaGioco(imp) {
     do { a = caso(conVerso); } while (a === cosa);
     cosa = a;
     cercato = `[data-i="${conVerso.indexOf(a)}"]`;
-    // Due animali nei primi giri, poi tre
-    const altri = mescola(conVerso.filter((x) => x !== a)).slice(0, giriVerso < 3 ? 1 : 2);
+    // Due animali al primo giro, poi tre
+    const altri = mescola(conVerso.filter((x) => x !== a)).slice(0, imp.giriVerso < 1 ? 1 : 2);
     scena.style.setProperty('--c', caso(COLORI));
     mettiFigure(`${maiuscola(a.verso)}!`, mescola([a, ...altri]).map((x) => `<button class="oggetto" tabindex="-1" data-i="${conVerso.indexOf(x)}">${x.emoji}</button>`), (b) => {
       const toccato = conVerso[b.dataset.i];
       const detto = `${maiuscola(toccato.nome)} fa ${toccato.verso}!`;
       if (toccato !== a) { nonQuesta(b, detto); return; }
       b.classList.add('contato');
-      giriVerso++;
+      giroFatto('giriVerso');
       giroFinito(b, `Brav${fine()}! ${detto}`, 3200);
     });
   }
@@ -261,7 +266,7 @@ export function creaGioco(imp) {
     do { c = caso(DA_MISURARE); } while (c === cosa);
     cosa = c;
     // Prima grande o piccolo, poi a giri alterni tre misure in ordine
-    const inFila = giriMisura >= 3 && giriMisura % 2 === 1;
+    const inFila = imp.giriMisura % 2 === 1;
     ordine = inFila ? [0, 1, 2] : [caso([0, 2])];
     cercato = `[data-m="${ordine[0]}"]`;
     scena.style.setProperty('--c', caso(COLORI));
@@ -277,14 +282,14 @@ export function creaGioco(imp) {
         ripeti();
         return;
       }
-      giriMisura++;
+      giroFatto('giriMisura');
       giroFinito(b, `Brav${fine()}! ${maiuscola(c.nome)} ${aggettivo(m)}!`, 3200);
     });
   }
 
   function nuovoRicalco() {
     let l;
-    do { l = caso(giriRicalca < 5 ? FACILI : ALFABETO); } while (l === bersaglio);
+    do { l = caso(imp.giriRicalca < 2 ? FACILI : ALFABETO); } while (l === bersaglio);
     bersaglio = l;
     const [testo, emoji] = caso(LETTERE[l].parole);
     parolaBersaglio = testo;
@@ -302,7 +307,7 @@ export function creaGioco(imp) {
     scena.querySelector('.g-emoji').addEventListener('click', ripeti);
     creaRicalco(traccia, l, colore, () => {
       inPausa = true;
-      giriRicalca++;
+      giroFatto('giriRicalca');
       festeggia(traccia, `Brav${fine()}! ${LETTERE[l].nome}, come ${testo}!`);
       timerNuovo = setTimeout(nuovo, 2800);
     });
