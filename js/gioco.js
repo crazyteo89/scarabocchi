@@ -1,5 +1,5 @@
-// Giochi: "trova la lettera" e "scrivi la parola" (tastiera o tessere), "conta" e "ricalca"
-import { LETTERE, ALFABETO, PAROLE, NUMERI, DA_CONTARE, normalizza, parla } from './lettere.js';
+// Giochi: lettere e parole (tastiera o tessere), "conta", "ricalca", colori, versi, cucù, grande e piccolo
+import { LETTERE, ALFABETO, PAROLE, NUMERI, DA_CONTARE, DA_TROVARE, ANIMALI, DA_MISURARE, normalizza, parla } from './lettere.js';
 import { Suoni } from './suoni.js';
 import { salvaImpostazioni } from './archivio.js';
 import { creaRicalco } from './ricalco.js';
@@ -7,6 +7,9 @@ import { creaRicalco } from './ricalco.js';
 const COLORI = ['#E53935', '#FB8C00', '#43A047', '#1E88E5', '#8E24AA', '#EC407A'];
 // Lettere con pochi tratti: si ricalcano per prime
 const FACILI = [...'ILOTVCUE'];
+const MISURE = ['piccolo', 'medio', 'grande'];
+const CESPUGLIO = `<svg class="cespuglio" viewBox="0 0 100 100"><path d="M8 92C-4 74 6 58 20 58C20 40 40 32 50 44C62 30 82 40 80 58C96 58 104 76 92 92Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="4" stroke-linejoin="round"/><path d="M26 74q6 -8 12 0M46 62q6 -8 12 0M62 78q6 -8 12 0" fill="none" stroke="#2E7D32" stroke-width="4" stroke-linecap="round"/></svg>`;
+const maiuscola = (t) => t[0].toUpperCase() + t.slice(1);
 const caso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const mescola = (lista) => lista.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
@@ -32,6 +35,10 @@ export function creaGioco(imp) {
   let contati = 0;
   let cosa = null;
   let giriRicalca = 0;
+  let giriVerso = 0;
+  let giriMisura = 0;
+  let cercato = '.oggetto'; // selettore delle figure giuste da toccare
+  let ordine = [];
 
   function fermaTimer() {
     [timerAiuto, timerNuovo, timerRipeti].forEach(clearTimeout);
@@ -40,7 +47,7 @@ export function creaGioco(imp) {
   function scegliModo(m) {
     fermaTimer();
     modo = m;
-    box.classList.toggle('senza-aiuto', m === 'conta' || m === 'ricalca');
+    box.classList.toggle('senza-aiuto', m !== 'lettera' && m !== 'parola');
     bottoniModo.forEach((b) => b.classList.toggle('attivo', b.dataset.modo === m));
     nuovo();
   }
@@ -51,7 +58,11 @@ export function creaGioco(imp) {
     if (modo === 'lettera') nuovaLettera();
     else if (modo === 'parola') nuovaParola();
     else if (modo === 'conta') nuovaConta();
-    else nuovoRicalco();
+    else if (modo === 'ricalca') nuovoRicalco();
+    else if (modo === 'colore') nuovoColore();
+    else if (modo === 'verso') nuovoVerso();
+    else if (modo === 'cucu') nuovoCucu();
+    else nuovaMisura();
   }
 
   // Tessere grandi da toccare: le lettere giuste più qualche distrattore
@@ -109,6 +120,7 @@ export function creaGioco(imp) {
     do { n = 1 + Math.floor(Math.random() * imp.contaFino); } while (n === quanti);
     do { c = caso(DA_CONTARE); } while (c === cosa);
     quanti = n;
+    cercato = '.oggetto';
     cosa = c;
     contati = 0;
     scena.style.setProperty('--c', caso(COLORI));
@@ -121,6 +133,7 @@ export function creaGioco(imp) {
   }
 
   function misuraOggetti() {
+    const quanti = scena.querySelectorAll('.oggetto').length;
     const inPiedi = window.innerHeight > window.innerWidth;
     const colonne = inPiedi ? Math.min(quanti, 3) : quanti > 5 ? Math.ceil(quanti / 2) : quanti;
     const righe = Math.ceil(quanti / colonne);
@@ -150,6 +163,123 @@ export function creaGioco(imp) {
     const totale = quanti === 1 ? `È ${cosa.uno}` : `Sono ${detto} ${cosa.tanti.split(' ')[1]}`;
     festeggia(numero, `${detto}! ${totale}! Brav${fine()}!`);
     timerNuovo = setTimeout(nuovo, 3800);
+  }
+
+  // Figure da toccare sotto un titolo: base dei giochi qui sotto
+  function mettiFigure(titolo, figure, alTocco) {
+    scena.innerHTML = `
+      <button class="g-titolo" tabindex="-1">${titolo}</button>
+      <div class="g-oggetti">${figure.join('')}</div>`;
+    scena.querySelector('.g-titolo').addEventListener('click', () => { if (!inPausa) ripeti(); });
+    scena.querySelectorAll('.oggetto').forEach((b) => b.addEventListener('pointerdown', () => {
+      if (inPausa || b.classList.contains('contato')) return;
+      clearTimeout(timerRipeti);
+      alTocco(b);
+    }));
+    misuraOggetti();
+    ripeti();
+  }
+
+  const mancanti = () => scena.querySelectorAll(`${cercato}:not(.contato)`).length;
+
+  function giroFinito(el, testo, attesaMs) {
+    inPausa = true;
+    festeggia(el, testo);
+    timerNuovo = setTimeout(nuovo, attesaMs);
+  }
+
+  // Figura diversa da quella chiesta: si dice cos'è e poi si ripete la domanda
+  function nonQuesta(b, testo) {
+    b.classList.remove('dondola');
+    void b.offsetWidth;
+    b.classList.add('dondola');
+    Suoni.pop();
+    parla(testo);
+    timerRipeti = setTimeout(ripeti, 3400);
+  }
+
+  function nuovoColore() {
+    let col;
+    do { col = caso(DA_TROVARE); } while (col === cosa);
+    cosa = col;
+    cercato = '[data-ok]';
+    const altri = DA_TROVARE.filter((d) => d !== col && !col.simili.includes(d.nome));
+    const altre = mescola(altri.flatMap((d) => d.cose.map(([emoji, nome]) => [emoji, nome, d.nome]))).slice(0, 3);
+    const figure = [
+      ...mescola(col.cose).slice(0, 3).map(([emoji, nome]) => `<button class="oggetto" tabindex="-1" data-ok data-nome="${nome}" data-colore="${col.nome}">${emoji}</button>`),
+      ...altre.map(([emoji, nome, colore]) => `<button class="oggetto" tabindex="-1" data-nome="${nome}" data-colore="${colore}">${emoji}</button>`),
+    ];
+    scena.style.setProperty('--c', col.c);
+    mettiFigure(`<i class="macchia"></i>${col.nome}`, mescola(figure), (b) => {
+      const detto = `${maiuscola(b.dataset.nome)}! ${maiuscola(b.dataset.colore)}!`;
+      if (!b.matches(cercato)) { nonQuesta(b, detto); return; }
+      b.classList.add('contato');
+      if (mancanti()) {
+        Suoni.lettera();
+        parla(detto);
+      } else giroFinito(scena.querySelector('.g-titolo'), `Brav${fine()}! Hai trovato tutto quello che è ${col.nome}!`, 3400);
+    });
+  }
+
+  function nuovoVerso() {
+    const conVerso = ANIMALI.filter((a) => a.verso);
+    let a;
+    do { a = caso(conVerso); } while (a === cosa);
+    cosa = a;
+    cercato = `[data-i="${conVerso.indexOf(a)}"]`;
+    // Due animali nei primi giri, poi tre
+    const altri = mescola(conVerso.filter((x) => x !== a)).slice(0, giriVerso < 3 ? 1 : 2);
+    scena.style.setProperty('--c', caso(COLORI));
+    mettiFigure(`${maiuscola(a.verso)}!`, mescola([a, ...altri]).map((x) => `<button class="oggetto" tabindex="-1" data-i="${conVerso.indexOf(x)}">${x.emoji}</button>`), (b) => {
+      const toccato = conVerso[b.dataset.i];
+      const detto = `${maiuscola(toccato.nome)} fa ${toccato.verso}!`;
+      if (toccato !== a) { nonQuesta(b, detto); return; }
+      b.classList.add('contato');
+      giriVerso++;
+      giroFinito(b, `Brav${fine()}! ${detto}`, 3200);
+    });
+  }
+
+  function nuovoCucu() {
+    cercato = '.oggetto';
+    const nascosti = mescola(ANIMALI).slice(0, 3 + Math.floor(Math.random() * 3));
+    scena.style.setProperty('--c', '#43A047');
+    mettiFigure('Cucù!', nascosti.map((a, i) => `<button class="oggetto nascosto" tabindex="-1" data-i="${i}"><span>${a.emoji}</span>${CESPUGLIO}</button>`), (b) => {
+      b.classList.add('contato');
+      const chi = `Cucù! ${maiuscola(nascosti[b.dataset.i].nome)}!`;
+      if (mancanti()) {
+        Suoni.pop();
+        parla(chi);
+      } else giroFinito(b, `${chi} Brav${fine()}, sono tutti qui!`, 3800);
+    });
+  }
+
+  const aggettivo = (m) => (m === 2 ? 'grande' : MISURE[m].slice(0, -1) + cosa.f);
+
+  function nuovaMisura() {
+    let c;
+    do { c = caso(DA_MISURARE); } while (c === cosa);
+    cosa = c;
+    // Prima grande o piccolo, poi a giri alterni tre misure in ordine
+    const inFila = giriMisura >= 3 && giriMisura % 2 === 1;
+    ordine = inFila ? [0, 1, 2] : [caso([0, 2])];
+    cercato = `[data-m="${ordine[0]}"]`;
+    scena.style.setProperty('--c', caso(COLORI));
+    mettiFigure(maiuscola(aggettivo(ordine[0])), mescola(inFila ? [0, 1, 2] : [0, 2]).map((m) => `<button class="oggetto" tabindex="-1" data-m="${m}">${c.emoji}</button>`), (b) => {
+      const m = +b.dataset.m;
+      if (m !== ordine[0]) { nonQuesta(b, `Quest${c.f} è ${c.nome} ${aggettivo(m)}!`); return; }
+      b.classList.add('contato');
+      ordine.shift();
+      if (ordine.length) {
+        cercato = `[data-m="${ordine[0]}"]`;
+        scena.querySelector('.g-titolo').textContent = maiuscola(aggettivo(ordine[0]));
+        Suoni.colore(m * 2);
+        ripeti();
+        return;
+      }
+      giriMisura++;
+      giroFinito(b, `Brav${fine()}! ${maiuscola(c.nome)} ${aggettivo(m)}!`, 3200);
+    });
   }
 
   function nuovoRicalco() {
@@ -197,6 +327,14 @@ export function creaGioco(imp) {
     } else if (modo === 'ricalca') {
       const nome = LETTERE[bersaglio].nome;
       parla(`Colora la ${nome} col dito! ${nome}, come ${parolaBersaglio}`);
+    } else if (modo === 'colore') {
+      parla(`Tocca tutto quello che è ${cosa.nome}!`);
+    } else if (modo === 'verso') {
+      parla(`Chi fa ${cosa.verso}?`);
+    } else if (modo === 'cucu') {
+      parla("Chi c'è dietro i cespugli?");
+    } else if (modo === 'misura') {
+      parla(`Tocca ${cosa.nome} ${aggettivo(ordine[0])}!`);
     } else {
       const nome = LETTERE[attesa()].nome;
       parla(indice === 0 ? `Scriviamo ${parola.parola.toLowerCase()}! Trova la ${nome}` : `Ora la ${nome}`);
@@ -220,9 +358,12 @@ export function creaGioco(imp) {
 
   function tasto(car) {
     if (inPausa) return;
-    // Conta e ricalca: va bene qualsiasi tasto
-    if (modo === 'conta') { conta(scena.querySelector('.oggetto:not(.contato)')); return; }
+    // Fuori dalle lettere va bene qualsiasi tasto: tocca la prossima figura giusta
     if (modo === 'ricalca') { ripeti(); return; }
+    if (modo !== 'lettera' && modo !== 'parola') {
+      scena.querySelector(`${cercato}:not(.contato)`)?.dispatchEvent(new PointerEvent('pointerdown'));
+      return;
+    }
     if (!car) return;
     if (modo === 'lettera') {
       if (car === bersaglio) {
@@ -255,7 +396,7 @@ export function creaGioco(imp) {
   }
 
   bottoniModo.forEach((b) => b.addEventListener('click', () => { Suoni.clic(); scegliModo(b.dataset.modo); }));
-  window.addEventListener('resize', () => { if (!box.hidden && modo === 'conta') misuraOggetti(); });
+  window.addEventListener('resize', () => { if (!box.hidden && scena.querySelector('.oggetto')) misuraOggetti(); });
 
   return {
     apri() {

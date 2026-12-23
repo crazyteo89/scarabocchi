@@ -294,14 +294,15 @@ button:focus { outline: none; }
 #coriandoli { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gioco-testa {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: center;
-  padding: 16px;
+  padding: 16px 48px;
 }
 .gioco-testa button {
-  min-width: calc(var(--btn) * 1.4);
+  min-width: calc(var(--btn) * 1.2);
   height: var(--btn);
-  padding: 0 18px;
+  padding: 0 6px;
   border: 4px solid transparent;
   border-radius: 22px;
   background: #fff;
@@ -309,7 +310,8 @@ button:focus { outline: none; }
   box-shadow: 0 3px 0 rgba(0,0,0,.12);
 }
 .gioco-testa .modo.attivo { background: var(--scelto); border-color: var(--inchiostro); }
-#chiudi-gioco { margin-left: 40px; }
+.gioco-testa .modo:nth-child(n+4), .gioco-testa #chiudi-gioco { padding: 0; font-size: calc(var(--btn) * .56); }
+#chiudi-gioco { margin-left: 24px; }
 
 #gioco-scena {
   display: grid;
@@ -390,6 +392,30 @@ button:focus { outline: none; }
 }
 .oggetto.contato { border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: inset 0 0 0 5px var(--c); transform: scale(.94); }
 
+/* Colori, versi, cucù, grande e piccolo */
+.g-titolo {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: min(12vh, 13vw, 96px);
+  line-height: 1.1;
+  color: var(--c);
+}
+.macchia { width: .9em; height: .9em; border-radius: 50%; background: var(--c); }
+.oggetto.dondola { animation: dondola .5s; }
+@keyframes dondola { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+.oggetto[data-m="0"] { font-size: calc(var(--lato) * .28); }
+.oggetto[data-m="1"] { font-size: calc(var(--lato) * .48); }
+.oggetto[data-m="2"] { font-size: calc(var(--lato) * .74); }
+.oggetto.nascosto { position: relative; }
+.nascosto span { display: block; transform: translateY(-8%); transition: transform .3s; }
+.nascosto.contato span { transform: none; }
+.cespuglio { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .35s, opacity .35s; }
+.contato .cespuglio { transform: translateY(60%) scale(.3); opacity: 0; }
+
 /* Ricalca */
 .g-ricalca { display: flex; align-items: center; justify-content: center; gap: 5vw; }
 .g-traccia { position: relative; width: min(70vh, 88vw); height: min(70vh, 88vw); }
@@ -460,8 +486,8 @@ button:focus { outline: none; }
   .strumento { border-radius: 16px; padding: 6px; }
   #lettera-volante { flex-direction: column; gap: 8px; padding: 16px 28px; }
   #lettera-volante .l { font-size: min(18vh, 160px); }
-  .gioco-testa { gap: 8px; padding: 16px 48px 16px 8px; }
-  .gioco-testa button { min-width: calc(var(--btn) * 1.2); padding: 0 8px; }
+  .gioco-testa { gap: 8px; padding: 16px 0; margin: 0 auto; max-width: calc(var(--btn) * 6 + 42px); }
+  .gioco-testa button { padding: 0 2px; }
   #chiudi-gioco { margin-left: 8px; }
   .g-ricalca { flex-direction: column; gap: 2vh; }
   .bolla { font-size: 22px; }

@@ -38,6 +38,32 @@ export const DA_CONTARE = [
   ['🐞', 'una coccinella', 'le coccinelle'], ['🐸', 'una rana', 'le rane'], ['🍪', 'un biscotto', 'i biscotti'],
 ].map(([emoji, uno, tanti]) => ({ emoji, uno, tanti }));
 
+// Colori da trovare; i "simili" non finiscono mai nello stesso giro
+export const DA_TROVARE = [
+  { nome: 'rosso', c: '#E53935', simili: ['arancione', 'rosa', 'viola'], cose: [['🍎', 'la mela'], ['🍓', 'la fragola'], ['🍅', 'il pomodoro'], ['🚒', 'il camion dei pompieri'], ['❤️', 'il cuore']] },
+  { nome: 'giallo', c: '#F9A825', simili: ['arancione'], cose: [['🍌', 'la banana'], ['🍋', 'il limone'], ['⭐', 'la stella'], ['🐥', 'il pulcino'], ['🧀', 'il formaggio']] },
+  { nome: 'verde', c: '#43A047', simili: [], cose: [['🐸', 'la rana'], ['🥦', 'il broccolo'], ['🐊', 'il coccodrillo'], ['🥒', 'il cetriolo'], ['🍀', 'il quadrifoglio']] },
+  { nome: 'blu', c: '#1E88E5', simili: ['viola'], cose: [['🐳', 'la balena'], ['🦋', 'la farfalla'], ['🚙', 'la macchina'], ['👖', 'i pantaloni'], ['🧢', 'il cappellino']] },
+  { nome: 'arancione', c: '#FB8C00', simili: ['rosso', 'giallo'], cose: [['🍊', "l'arancia"], ['🥕', 'la carota'], ['🎃', 'la zucca'], ['🏀', 'la palla'], ['🦊', 'la volpe']] },
+  { nome: 'viola', c: '#8E24AA', simili: ['blu', 'rosa', 'rosso'], cose: [['🍇', "l'uva"], ['🍆', 'la melanzana'], ['💜', 'il cuore']] },
+  { nome: 'rosa', c: '#EC407A', simili: ['rosso', 'viola'], cose: [['🐷', 'il maialino'], ['🌸', 'il fiore'], ['🎀', 'il fiocco']] },
+];
+
+// Animali: chi ha il verso entra anche in "chi fa questo verso?"
+export const ANIMALI = [
+  ['🐮', 'la mucca', 'muu'], ['🐶', 'il cane', 'bau bau'], ['🐱', 'il gatto', 'miao'], ['🐑', 'la pecora', 'bee'],
+  ['🐷', 'il maialino', 'oink oink'], ['🦆', "l'anatra", 'qua qua'], ['🐓', 'il gallo', 'chicchirichì'], ['🐥', 'il pulcino', 'pio pio'],
+  ['🐸', 'la rana', 'cra cra'], ['🐭', 'il topolino', 'squit squit'], ['🐺', 'il lupo', 'auuu'],
+  ['🐰', 'il coniglio'], ['🦊', 'la volpe'], ['🐻', "l'orso"], ['🐼', 'il panda'], ['🐵', 'la scimmia'],
+  ['🦁', 'il leone'], ['🐯', 'la tigre'], ['🐘', "l'elefante"],
+].map(([emoji, nome, verso]) => ({ emoji, nome, verso }));
+
+// Grande e piccolo: nome e finale degli aggettivi
+export const DA_MISURARE = [
+  ['🐘', "l'elefante", 'o'], ['🍎', 'la mela', 'a'], ['🐟', 'il pesce', 'o'], ['⭐', 'la stella', 'a'], ['🚗', 'la macchina', 'a'],
+  ['🎈', 'il palloncino', 'o'], ['🐻', "l'orso", 'o'], ['🌸', 'il fiore', 'o'], ['🐢', 'la tartaruga', 'a'], ['🏠', 'la casa', 'a'],
+].map(([emoji, nome, f]) => ({ emoji, nome, f }));
+
 export const ALFABETO = Object.keys(LETTERE);
 
 // Parole extra solo per il gioco, oltre a quelle delle lettere
